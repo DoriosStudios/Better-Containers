@@ -1,0 +1,499 @@
+import { system, world } from "@minecraft/server";
+import {
+  CHEST_TYPES,
+  DIMENSION_IDS,
+  DOUBLE_ENTITY_IDS,
+  getChestDefinition,
+  getChestTypeFromEntityId,
+  getDoubleChestNameTag,
+  getSingleChestNameTag
+} from "./chest_definitions.js";
+import {
+  getCenteredDoubleEntityLocation,
+  getCenteredSingleEntityLocation,
+  getDoubleBlockPositions,
+  getDoubleChestOrientationEvent,
+  getDoubleChestPartTag,
+  getDoubleChestTag,
+  getSingleChestTag,
+  locationsClose,
+  locationsEqual,
+  parseDoubleChestTag,
+  parseSingleChestTag,
+  setSelectionForBlocks
+} from "./container_locations.js";
+import {
+  clearInventory,
+  dropInventoryItems,
+  restoreInventory,
+  snapshotInventory,
+  splitDoubleChestInventory,
+  transferInventoryAtOffset
+} from "./container_inventory.js";
+
+const killedChestRestores = new Map();
+const suppressedChestRestoreKeys = new Set();
+
+export function setChestProperties(entity, type) {
+  entity.setProperty?.("better_containers:chest_type", type);
+}
+
+export function setChestNameTag(entity, type, isDouble) {
+  const expected = isDouble ? getDoubleChestNameTag(type) : getSingleChestNameTag(type);
+  if (!expected) return;
+
+  try {
+    if (entity.nameTag !== expected) entity.nameTag = expected;
+  } catch {}
+}
+
+function moveEntityToLocation(entity, location) {
+  try {
+    if (locationsClose(entity.location, location)) return;
+    entity.teleport(location);
+  } catch {}
+}
+
+export function ejectChestFromVehicle(entity) {
+  try {
+    const vehicle = entity.getComponent("minecraft:riding")?.entityRidingOn;
+    vehicle?.getComponent("minecraft:rideable")?.ejectRider(entity);
+    return Boolean(vehicle);
+  } catch {
+    return false;
+  }
+}
+
+export function centerSingleChestEntity(entity, type) {
+  try {
+    ejectChestFromVehicle(entity);
+    const location = entity.getTags().map((tag) => parseSingleChestTag(type, tag)).find(Boolean);
+    if (!location) return;
+    moveEntityToLocation(entity, getCenteredSingleEntityLocation(location));
+  } catch {}
+}
+
+export function getDoubleChestLocationsFromEntity(entity, type) {
+  try {
+    const taggedLocations = entity.getTags().map((tag) => parseDoubleChestTag(type, tag)).find(Boolean);
+    if (taggedLocations) return taggedLocations;
+  } catch {}
+
+  const [locationA, locationB] = getDoubleBlockPositions(entity);
+  return { locationA, locationB };
+}
+
+export function addDoubleChestPartTags(entity, type, locationA, locationB) {
+  try {
+    entity.addTag(getDoubleChestPartTag(type, locationA));
+    entity.addTag(getDoubleChestPartTag(type, locationB));
+  } catch {}
+}
+
+function ensureDoubleChestTags(entity, type, locationA, locationB) {
+  try {
+    entity.addTag(getDoubleChestTag(type, locationA, locationB));
+  } catch {}
+  addDoubleChestPartTags(entity, type, locationA, locationB);
+}
+
+export function centerDoubleChestEntity(entity, type) {
+  try {
+    ejectChestFromVehicle(entity);
+    const { locationA, locationB } = getDoubleChestLocationsFromEntity(entity, type);
+    moveEntityToLocation(entity, getCenteredDoubleEntityLocation(locationA, locationB));
+  } catch {}
+}
+
+export function spawnDoubleChestEntity(dimension, entityId, locationA, locationB, rotation) {
+  const spawnLocation = getCenteredDoubleEntityLocation(locationA, locationB);
+  const spawnEvent = getDoubleChestOrientationEvent(rotation);
+
+  try {
+    return dimension.spawnEntity(entityId, spawnLocation, { spawnEvent });
+  } catch {
+    return undefined;
+  }
+}
+
+export function restoreDoubleChestHitbox(entity, rotation = entity.getProperty?.("better_containers:rotation") ?? "north") {
+  try {
+    entity.triggerEvent(getDoubleChestOrientationEvent(rotation));
+    setSelectionForBlocks(entity.dimension, getDoubleBlockPositions(entity), true);
+  } catch {}
+}
+
+function getSuppressedChestRestoreKeys(entity) {
+  const keys = [];
+  try {
+    if (entity?.id) keys.push(entity.id);
+  } catch {}
+
+  try {
+    for (const tag of entity.getTags()) {
+      if (tag.startsWith("chest_")) keys.push(tag);
+    }
+  } catch {}
+
+  return keys;
+}
+
+function suppressChestRestoreForEntity(entity) {
+  const keys = getSuppressedChestRestoreKeys(entity);
+  for (const key of keys) suppressedChestRestoreKeys.add(key);
+
+  system.run(() => {
+    for (const key of keys) suppressedChestRestoreKeys.delete(key);
+  });
+}
+
+export function removeEntity(entity) {
+  try {
+    suppressChestRestoreForEntity(entity);
+    entity.remove();
+  } catch {}
+}
+
+function getRuntimeDimensionId(dimension) {
+  try {
+    return dimension.id.replace("minecraft:", "");
+  } catch {
+    return "overworld";
+  }
+}
+
+function getKilledChestRecord(entity) {
+  const type = getChestTypeFromEntityId(entity?.typeId);
+  if (!type) return undefined;
+
+  let tags;
+  try {
+    tags = entity.getTags();
+  } catch {
+    return undefined;
+  }
+
+  const restoreKeys = getSuppressedChestRestoreKeys(entity);
+  if (restoreKeys.some((key) => suppressedChestRestoreKeys.has(key))) return undefined;
+
+  const isDouble = DOUBLE_ENTITY_IDS.has(entity.typeId);
+  const rotation = entity.getProperty?.("better_containers:rotation") ?? "north";
+  const inventory = snapshotInventory(entity);
+  const dimensionId = getRuntimeDimensionId(entity.dimension);
+
+  if (isDouble) {
+    const locations = tags.map((tag) => parseDoubleChestTag(type, tag)).find(Boolean);
+    if (!locations) return undefined;
+
+    return {
+      key: getDoubleChestTag(type, locations.locationA, locations.locationB),
+      type,
+      isDouble: true,
+      dimensionId,
+      rotation,
+      inventory,
+      ...locations
+    };
+  }
+
+  const location = tags.map((tag) => parseSingleChestTag(type, tag)).find(Boolean);
+  if (!location) return undefined;
+
+  return {
+    key: getSingleChestTag(type, location),
+    type,
+    isDouble: false,
+    dimensionId,
+    rotation,
+    inventory,
+    location
+  };
+}
+
+function recreateKilledChest(record) {
+  const definition = getChestDefinition(record.type);
+  if (!definition) return true;
+
+  let dimension;
+  try {
+    dimension = world.getDimension(record.dimensionId);
+  } catch {
+    return false;
+  }
+
+  if (record.isDouble) {
+    const firstBlock = dimension.getBlock(record.locationA);
+    const secondBlock = dimension.getBlock(record.locationB);
+    const firstBlockExists = firstBlock?.typeId === definition.blockId;
+    const secondBlockExists = secondBlock?.typeId === definition.blockId;
+
+    if (!firstBlockExists || !secondBlockExists) {
+      const remainingLocation = firstBlockExists ? record.locationA : secondBlockExists ? record.locationB : undefined;
+
+      if (!remainingLocation) {
+        dropInventoryItems(dimension, record.inventory, getCenteredDoubleEntityLocation(record.locationA, record.locationB));
+        return true;
+      }
+
+      const { remainingItems, brokenItems, brokenLocation } = splitDoubleChestInventory(
+        record.inventory,
+        record.locationA,
+        record.locationB,
+        remainingLocation
+      );
+      dropInventoryItems(dimension, brokenItems, getCenteredSingleEntityLocation(brokenLocation));
+
+      const remainingKey = getSingleChestTag(record.type, remainingLocation);
+      const existingSingle = dimension.getEntities({ tags: [remainingKey] })[0];
+      if (existingSingle) {
+        restoreInventory(existingSingle, remainingItems, { clearFirst: true });
+        setSelectionForBlocks(dimension, [remainingLocation], false);
+        return true;
+      }
+
+      const entity = dimension.spawnEntity(definition.singleEntityId, getCenteredSingleEntityLocation(remainingLocation));
+      if (!entity) return false;
+
+      entity.setProperty?.("better_containers:rotation", record.rotation);
+      setChestProperties(entity, record.type);
+      setChestNameTag(entity, record.type, false);
+      entity.addTag(remainingKey);
+      entity.triggerEvent("better_containers:open_close");
+      restoreInventory(entity, remainingItems);
+      setSelectionForBlocks(dimension, [remainingLocation], false);
+      return true;
+    }
+
+    const existing = findDoubleChestEntityAtBlock(dimension, record.type, record.locationA);
+    if (existing?.entity) {
+      restoreInventory(existing.entity, record.inventory, { clearFirst: true });
+      return true;
+    }
+
+    const entity = spawnDoubleChestEntity(
+      dimension,
+      definition.doubleEntityId,
+      record.locationA,
+      record.locationB,
+      record.rotation
+    );
+
+    if (!entity) return false;
+
+    entity.setProperty?.("better_containers:rotation", record.rotation);
+    setChestProperties(entity, record.type);
+    setChestNameTag(entity, record.type, true);
+    ensureDoubleChestTags(entity, record.type, record.locationA, record.locationB);
+    entity.triggerEvent("better_containers:open_close");
+    restoreInventory(entity, record.inventory);
+    setSelectionForBlocks(dimension, [record.locationA, record.locationB], true);
+    return true;
+  }
+
+  const block = dimension.getBlock(record.location);
+  if (block?.typeId !== definition.blockId) {
+    dropInventoryItems(dimension, record.inventory, getCenteredSingleEntityLocation(record.location));
+    return true;
+  }
+  if (findDoubleChestEntityAtBlock(dimension, record.type, record.location)) return true;
+  const existing = dimension.getEntities({ tags: [record.key] })[0];
+  if (existing) {
+    restoreInventory(existing, record.inventory, { clearFirst: true });
+    return true;
+  }
+
+  const entity = dimension.spawnEntity(definition.singleEntityId, getCenteredSingleEntityLocation(record.location));
+  if (!entity) return false;
+
+  entity.setProperty?.("better_containers:rotation", record.rotation);
+  setChestProperties(entity, record.type);
+  setChestNameTag(entity, record.type, false);
+  entity.addTag(record.key);
+  entity.triggerEvent("better_containers:open_close");
+  restoreInventory(entity, record.inventory);
+  setSelectionForBlocks(dimension, [record.location], false);
+  return true;
+}
+
+function queueKilledChestRestore(record, attempts = 0) {
+  killedChestRestores.set(record.key, record);
+
+  system.runTimeout(() => {
+    const pendingRecord = killedChestRestores.get(record.key);
+    if (!pendingRecord) return;
+    if (recreateKilledChest(pendingRecord)) {
+      killedChestRestores.delete(record.key);
+      return;
+    }
+    if (attempts < 5) queueKilledChestRestore(pendingRecord, attempts + 1);
+    else killedChestRestores.delete(record.key);
+  }, attempts === 0 ? 1 : 20);
+}
+
+export function registerChestEntityRestoreEvents() {
+  if (world.afterEvents.entityDie) {
+    world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
+      const record = getKilledChestRecord(deadEntity);
+      if (!record) return;
+      queueKilledChestRestore(record);
+    });
+  }
+
+  if (world.beforeEvents.entityRemove) {
+    world.beforeEvents.entityRemove.subscribe(({ removedEntity }) => {
+      const record = getKilledChestRecord(removedEntity);
+      if (!record) return;
+      queueKilledChestRestore(record);
+    });
+  }
+}
+
+export function ensureChestNameTags() {
+  for (const dimensionId of DIMENSION_IDS) {
+    let dimension;
+    try {
+      dimension = world.getDimension(dimensionId);
+    } catch {
+      continue;
+    }
+
+    for (const type of CHEST_TYPES) {
+      const definition = getChestDefinition(type);
+      for (const entity of dimension.getEntities({ type: definition.singleEntityId })) {
+        try {
+          setChestNameTag(entity, type, false);
+          if (ejectChestFromVehicle(entity)) centerSingleChestEntity(entity, type);
+        } catch {}
+      }
+
+      for (const entity of dimension.getEntities({ type: definition.doubleEntityId })) {
+        try {
+          setChestNameTag(entity, type, true);
+          const { locationA, locationB } = getDoubleChestLocationsFromEntity(entity, type);
+          addDoubleChestPartTags(entity, type, locationA, locationB);
+          if (ejectChestFromVehicle(entity)) {
+            centerDoubleChestEntity(entity, type);
+            restoreDoubleChestHitbox(entity);
+          }
+        } catch {}
+      }
+    }
+  }
+}
+
+export function ensureChestHitboxes() {
+  for (const dimensionId of DIMENSION_IDS) {
+    let dimension;
+    try {
+      dimension = world.getDimension(dimensionId);
+    } catch {
+      continue;
+    }
+
+    for (const type of CHEST_TYPES) {
+      const definition = getChestDefinition(type);
+      for (const entity of dimension.getEntities({ type: definition.singleEntityId })) {
+        try {
+          centerSingleChestEntity(entity, type);
+        } catch {}
+      }
+
+      for (const entity of dimension.getEntities({ type: definition.doubleEntityId })) {
+        try {
+          centerDoubleChestEntity(entity, type);
+          restoreDoubleChestHitbox(entity);
+        } catch {}
+      }
+    }
+  }
+}
+
+export function findDoubleChestEntityAtBlock(dimension, type, location) {
+  const definition = getChestDefinition(type);
+  if (!definition) return undefined;
+
+  const partTag = getDoubleChestPartTag(type, location);
+  const directEntity = dimension.getEntities({ type: definition.doubleEntityId, tags: [partTag] })[0];
+  if (directEntity) {
+    const { locationA, locationB } = getDoubleChestLocationsFromEntity(directEntity, type);
+    const firstMatches = locationsEqual(locationA, location);
+    const secondMatches = locationsEqual(locationB, location);
+    if (firstMatches || secondMatches) {
+      return {
+        entity: directEntity,
+        locationA,
+        locationB,
+        otherLocation: firstMatches ? locationB : locationA
+      };
+    }
+  }
+
+  for (const entity of dimension.getEntities({ type: definition.doubleEntityId })) {
+    for (const tag of entity.getTags()) {
+      const locations = parseDoubleChestTag(type, tag);
+      if (!locations) continue;
+
+      const { locationA, locationB } = locations;
+      const firstMatches = locationsEqual(locationA, location);
+      const secondMatches = locationsEqual(locationB, location);
+
+      if (firstMatches || secondMatches) {
+        addDoubleChestPartTags(entity, type, locationA, locationB);
+        return {
+          entity,
+          locationA,
+          locationB,
+          otherLocation: firstMatches ? locationB : locationA
+        };
+      }
+    }
+  }
+
+  return undefined;
+}
+
+export function createSingleChestEntity(block, dimension, type, rotation) {
+  const definition = getChestDefinition(type);
+  if (!definition) return;
+
+  const location = block.location;
+  const entity = dimension.spawnEntity(definition.singleEntityId, getCenteredSingleEntityLocation(location));
+  if (!entity) return;
+
+  entity.setProperty?.("better_containers:rotation", rotation);
+  setChestProperties(entity, type);
+  setChestNameTag(entity, type, false);
+  entity.addTag(getSingleChestTag(type, location));
+  entity.triggerEvent("better_containers:open_close");
+  setSelectionForBlocks(dimension, [location], false);
+}
+
+export function createDoubleChestEntity(block, dimension, type, rotation, neighborLocation) {
+  const definition = getChestDefinition(type);
+  if (!definition) return;
+
+  const location = block.location;
+  const doubleEntity = spawnDoubleChestEntity(dimension, definition.doubleEntityId, location, neighborLocation, rotation);
+  if (!doubleEntity) return;
+
+  doubleEntity.setProperty?.("better_containers:rotation", rotation);
+  setChestProperties(doubleEntity, type);
+  setChestNameTag(doubleEntity, type, true);
+  ensureDoubleChestTags(doubleEntity, type, location, neighborLocation);
+  doubleEntity.triggerEvent("better_containers:open_close");
+  setSelectionForBlocks(dimension, [location, neighborLocation], true);
+
+  const doubleInventory = doubleEntity.getComponent("inventory")?.container;
+  const halfSize = Math.floor((doubleInventory?.size ?? 0) / 2);
+
+  for (const chestLocation of [location, neighborLocation]) {
+    const singleTag = getSingleChestTag(type, chestLocation);
+    const oldEntity = dimension.getEntities({ tags: [singleTag] })[0];
+    if (!oldEntity) continue;
+
+    const startSlot = locationsEqual(chestLocation, location) ? 0 : halfSize;
+    transferInventoryAtOffset(oldEntity, doubleEntity, startSlot);
+    clearInventory(oldEntity);
+    removeEntity(oldEntity);
+  }
+}

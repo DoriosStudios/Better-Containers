@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -18,6 +18,21 @@ const tiers = [
   { id: "netherite", label: "Netherite", item: "minecraft:netherite_ingot", single: 81, double: 162, rows: 9, doubleRows: 18, mapColor: "#3d3842" }
 ];
 
+const modularScriptPaths = [
+  "scripts/blocks/custom_chests.js",
+  "scripts/containers/chest_definitions.js",
+  "scripts/containers/container_entities.js",
+  "scripts/containers/container_inventory.js",
+  "scripts/containers/container_locations.js"
+];
+
+const modularScriptTemplates = new Map(
+  modularScriptPaths.map((relativePath) => [
+    relativePath,
+    readFileSync(join(bp, ...relativePath.split("/")), "utf8")
+  ])
+);
+
 function writeJson(path, value) {
   writeFile(path, `${JSON.stringify(value, null, 2)}\n`);
 }
@@ -25,6 +40,12 @@ function writeJson(path, value) {
 function writeFile(path, content) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, content);
+}
+
+function writeModularChestScripts() {
+  for (const [relativePath, content] of modularScriptTemplates) {
+    writeFile(join(bp, ...relativePath.split("/")), content);
+  }
 }
 
 function blockJson(tier) {
@@ -602,7 +623,9 @@ writeJson(join(rp, "manifest.json"), {
 
 writeFile(join(bp, "scripts", "main.js"), `import "./blocks/custom_chests.js";\n`);
 
-writeFile(join(bp, "scripts", "blocks", "custom_chests.js"), `import { system, world } from "@minecraft/server";
+// Legacy inline script kept temporarily as historical generator context.
+// The modular script writer below is the authoritative output.
+if (false) writeFile(join(bp, "scripts", "blocks", "custom_chests.js"), `import { system, world } from "@minecraft/server";
 
 const CHEST_DEFINITIONS = {
 ${tiers.map((tier) => `  ${tier.id}: {
@@ -1034,6 +1057,8 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity }) => {
 
 system.runInterval(clearLegacyNameTags, 100);
 `);
+
+writeModularChestScripts();
 
 for (const tier of tiers) {
   writeJson(join(bp, "blocks", "chests", `${tier.id}_chest.json`), blockJson(tier));
