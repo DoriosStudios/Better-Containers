@@ -256,6 +256,131 @@
             "requires": "($temp_container_title = 'Cofre doble de Netherite')",
             "$screen_content": "netherite_double_chest.small_netherite_double_chest_panel",
             "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($temp_container_title = '\u00a7i\u00a7s\u00a7b')",
+            "$screen_content": "iron_barrel.small_iron_barrel_panel",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($temp_container_title = 'entity.better_containers:iron_barrel_entity.name')",
+            "$screen_content": "iron_barrel.small_iron_barrel_panel",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($temp_container_title = 'entity.better_containers:iron_barrel.name')",
+            "$screen_content": "iron_barrel.small_iron_barrel_panel",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($temp_container_title = 'Iron Barrel')",
+            "$screen_content": "iron_barrel.small_iron_barrel_panel",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($temp_container_title = 'Barril de Hierro')",
+            "$screen_content": "iron_barrel.small_iron_barrel_panel",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($temp_container_title = '\u00a7g\u00a7s\u00a7b')",
+            "$screen_content": "gold_barrel.small_gold_barrel_panel",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($temp_container_title = 'entity.better_containers:gold_barrel_entity.name')",
+            "$screen_content": "gold_barrel.small_gold_barrel_panel",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($temp_container_title = 'entity.better_containers:gold_barrel.name')",
+            "$screen_content": "gold_barrel.small_gold_barrel_panel",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($temp_container_title = 'Gold Barrel')",
+            "$screen_content": "gold_barrel.small_gold_barrel_panel",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($temp_container_title = 'Barril de Oro')",
+            "$screen_content": "gold_barrel.small_gold_barrel_panel",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($temp_container_title = '\u00a7e\u00a7s\u00a7b')",
+            "$screen_content": "emerald_barrel.small_emerald_barrel_panel",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($temp_container_title = 'entity.better_containers:emerald_barrel_entity.name')",
+            "$screen_content": "emerald_barrel.small_emerald_barrel_panel",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($temp_container_title = 'entity.better_containers:emerald_barrel.name')",
+            "$screen_content": "emerald_barrel.small_emerald_barrel_panel",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($temp_container_title = 'Emerald Barrel')",
+            "$screen_content": "emerald_barrel.small_emerald_barrel_panel",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($temp_container_title = 'Barril de Esmeralda')",
+            "$screen_content": "emerald_barrel.small_emerald_barrel_panel",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($temp_container_title = '\u00a7d\u00a7s\u00a7b')",
+            "$screen_content": "diamond_barrel.small_diamond_barrel_panel",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($temp_container_title = 'entity.better_containers:diamond_barrel_entity.name')",
+            "$screen_content": "diamond_barrel.small_diamond_barrel_panel",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($temp_container_title = 'entity.better_containers:diamond_barrel.name')",
+            "$screen_content": "diamond_barrel.small_diamond_barrel_panel",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($temp_container_title = 'Diamond Barrel')",
+            "$screen_content": "diamond_barrel.small_diamond_barrel_panel",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($temp_container_title = 'Barril de Diamante')",
+            "$screen_content": "diamond_barrel.small_diamond_barrel_panel",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($temp_container_title = '\u00a7n\u00a7s\u00a7b')",
+            "$screen_content": "netherite_barrel.small_netherite_barrel_panel",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($temp_container_title = 'entity.better_containers:netherite_barrel_entity.name')",
+            "$screen_content": "netherite_barrel.small_netherite_barrel_panel",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($temp_container_title = 'entity.better_containers:netherite_barrel.name')",
+            "$screen_content": "netherite_barrel.small_netherite_barrel_panel",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($temp_container_title = 'Netherite Barrel')",
+            "$screen_content": "netherite_barrel.small_netherite_barrel_panel",
+            "$screen_bg_content": "common.screen_background"
+          },
+          {
+            "requires": "($temp_container_title = 'Barril de Netherite')",
+            "$screen_content": "netherite_barrel.small_netherite_barrel_panel",
+            "$screen_bg_content": "common.screen_background"
           }
         ]
       }

@@ -1167,3 +1167,4 @@ writeFile(join(rp, "texts", "es_MX.lang"), [
 ].join("\n") + "\n");
 
 console.log("Generated Better Containers ore chests.");
+await import("./generate_ore_barrels.mjs");

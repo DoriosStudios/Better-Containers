@@ -10,6 +10,11 @@
     "ui/ore_chests/double_chests/gold_double_chest.json",
     "ui/ore_chests/double_chests/emerald_double_chest.json",
     "ui/ore_chests/double_chests/diamond_double_chest.json",
-    "ui/ore_chests/double_chests/netherite_double_chest.json"
+    "ui/ore_chests/double_chests/netherite_double_chest.json",
+    "ui/ore_barrels/single_barrels/iron_barrel.json",
+    "ui/ore_barrels/single_barrels/gold_barrel.json",
+    "ui/ore_barrels/single_barrels/emerald_barrel.json",
+    "ui/ore_barrels/single_barrels/diamond_barrel.json",
+    "ui/ore_barrels/single_barrels/netherite_barrel.json"
   ]
 }

@@ -7,6 +7,9 @@
     },
     "better_containers_vanilla_chest": {
       "textures": "textures/entity/chest/normal"
+    },
+    "better_containers_vanilla_barrel": {
+      "textures": "textures/blocks/barrel_side"
     }
   }
 }

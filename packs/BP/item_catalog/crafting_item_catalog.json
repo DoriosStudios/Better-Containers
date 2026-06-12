@@ -15,7 +15,12 @@
               "better_containers:gold_chest",
               "better_containers:emerald_chest",
               "better_containers:diamond_chest",
-              "better_containers:netherite_chest"
+              "better_containers:netherite_chest",
+              "better_containers:iron_barrel",
+              "better_containers:gold_barrel",
+              "better_containers:emerald_barrel",
+              "better_containers:diamond_barrel",
+              "better_containers:netherite_barrel"
             ]
           }
         ]
