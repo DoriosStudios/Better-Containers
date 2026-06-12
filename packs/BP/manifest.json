@@ -1,0 +1,60 @@
+{
+  "format_version": 2,
+  "metadata": {
+    "product_type": "addon",
+    "authors": [
+      "Better Containers"
+    ]
+  },
+  "header": {
+    "name": "Better Containers BP",
+    "description": "Custom ore chest behavior pack",
+    "min_engine_version": [
+      1,
+      21,
+      90
+    ],
+    "uuid": "2f7a7a20-3b9b-45f4-9a55-f33a1d003a73",
+    "version": [
+      1,
+      0,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "3ac9ea00-ae96-433a-95c0-6d53b0176be8",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "f47b7495-010a-4c0c-a18d-12d85ac526fb",
+      "entry": "scripts/main.js",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "9aa8d371-f33c-4323-889d-8611b7796e9f",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.6.0"
+    }
+  ]
+}

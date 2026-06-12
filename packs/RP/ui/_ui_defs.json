@@ -1,0 +1,15 @@
+{
+  "ui_defs": [
+    "ui/chest_screen.json",
+    "ui/ore_chests/single_chests/iron_chest.json",
+    "ui/ore_chests/single_chests/gold_chest.json",
+    "ui/ore_chests/single_chests/emerald_chest.json",
+    "ui/ore_chests/single_chests/diamond_chest.json",
+    "ui/ore_chests/single_chests/netherite_chest.json",
+    "ui/ore_chests/double_chests/iron_double_chest.json",
+    "ui/ore_chests/double_chests/gold_double_chest.json",
+    "ui/ore_chests/double_chests/emerald_double_chest.json",
+    "ui/ore_chests/double_chests/diamond_double_chest.json",
+    "ui/ore_chests/double_chests/netherite_double_chest.json"
+  ]
+}

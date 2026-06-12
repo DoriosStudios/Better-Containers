@@ -1,0 +1,25 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:crafting_items_catalog": {
+    "categories": [
+      {
+        "category_name": "construction",
+        "groups": [
+          {
+            "group_identifier": {
+              "icon": "better_containers:iron_chest",
+              "name": "better_containers:itemGroup.name.ore_chests"
+            },
+            "items": [
+              "better_containers:iron_chest",
+              "better_containers:gold_chest",
+              "better_containers:emerald_chest",
+              "better_containers:diamond_chest",
+              "better_containers:netherite_chest"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

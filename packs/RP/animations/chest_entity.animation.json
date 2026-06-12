@@ -1,0 +1,65 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.better_containers.chest.opening": {
+      "animation_length": 7200,
+      "loop": "hold_on_last_frame",
+      "bones": {
+        "bone": {
+          "rotation": [0, 0, 0]
+        },
+        "upper": {
+          "rotation": {
+            "0.0": {
+              "post": [0, 0, 0],
+              "lerp_mode": "catmullrom"
+            },
+            "0.3": [-80, 0, 0],
+            "0.6": {
+              "pre": [-90, 0, 0],
+              "post": [-90, 0, 0],
+              "lerp_mode": "catmullrom"
+            },
+            "7200": {
+              "pre": [-90, 0, 0],
+              "post": [-90, 0, 0],
+              "lerp_mode": "catmullrom"
+            }
+          }
+        }
+      },
+      "sound_effects": {
+        "0.0": {
+          "effect": "chest_open"
+        }
+      }
+    },
+    "animation.better_containers.chest.closing": {
+      "animation_length": 0.6,
+      "loop": "hold_on_last_frame",
+      "bones": {
+        "bone": {
+          "rotation": [0, 0, 0]
+        },
+        "upper": {
+          "rotation": {
+            "0.0": {
+              "post": [-90, 0, 0],
+              "lerp_mode": "catmullrom"
+            },
+            "0.3": {
+              "post": [-80, 0, 0],
+              "lerp_mode": "catmullrom"
+            },
+            "0.6": [0, 0, 0]
+          }
+        }
+      },
+      "sound_effects": {
+        "0.3": {
+          "effect": "chest_close"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,438 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "better_containers:gold_double_chest_entity",
+      "is_summonable": true,
+      "properties": {
+        "better_containers:rotation": {
+          "client_sync": true,
+          "type": "enum",
+          "default": "north",
+          "values": [
+            "north",
+            "south",
+            "west",
+            "east"
+          ]
+        },
+        "better_containers:is_opened": {
+          "client_sync": true,
+          "type": "bool",
+          "default": false
+        },
+        "better_containers:chest_type": {
+          "client_sync": true,
+          "type": "enum",
+          "default": "gold",
+          "values": [
+            "iron",
+            "gold",
+            "emerald",
+            "diamond",
+            "netherite"
+          ]
+        }
+      }
+    },
+    "component_groups": {
+      "better_containers:instant_despawn": {
+        "minecraft:instant_despawn": {}
+      },
+      "better_containers:open_close": {
+        "minecraft:entity_sensor": {
+          "relative_range": true,
+          "subsensors": [
+            {
+              "event": "better_containers:close",
+              "maximum_count": 1,
+              "minimum_count": 1,
+              "event_filters": {
+                "all_of": [
+                  {
+                    "test": "has_container_open",
+                    "operator": "==",
+                    "subject": "other",
+                    "value": false
+                  },
+                  {
+                    "test": "bool_property",
+                    "domain": "better_containers:is_opened",
+                    "value": true
+                  }
+                ]
+              },
+              "range": [
+                5,
+                5
+              ],
+              "cooldown": 0.1
+            },
+            {
+              "range": [
+                5,
+                5
+              ],
+              "cooldown": 0,
+              "minimum_count": 1,
+              "event_filters": {
+                "any_of": [
+                  {
+                    "test": "has_equipment_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "domain": "hand",
+                    "value": "minecraft:is_axe"
+                  }
+                ]
+              },
+              "event": "better_containers:compact"
+            }
+          ]
+        }
+      },
+      "better_containers:closing": {
+        "minecraft:behavior.timer_flag_1": {
+          "cooldown_range": 0,
+          "duration_range": 0.59,
+          "on_end": {
+            "event": "better_containers:closed"
+          }
+        }
+      },
+      "better_containers:north_south": {
+        "minecraft:mark_variant": {
+          "value": 0
+        },
+        "minecraft:custom_hit_test": {
+          "hitboxes": [
+            {
+              "width": 1,
+              "height": 0.5,
+              "pivot": [
+                0.5,
+                0.25,
+                0
+              ]
+            },
+            {
+              "width": 1,
+              "height": 0.5,
+              "pivot": [
+                -0.5,
+                0.25,
+                0
+              ]
+            }
+          ]
+        }
+      },
+      "better_containers:west_east": {
+        "minecraft:mark_variant": {
+          "value": 1
+        },
+        "minecraft:custom_hit_test": {
+          "hitboxes": [
+            {
+              "width": 1,
+              "height": 0.5,
+              "pivot": [
+                0,
+                0.25,
+                0.5
+              ]
+            },
+            {
+              "width": 1,
+              "height": 0.5,
+              "pivot": [
+                0,
+                0.25,
+                -0.5
+              ]
+            }
+          ]
+        }
+      },
+      "better_containers:compact_north_south": {},
+      "better_containers:compact_west_east": {}
+    },
+    "components": {
+      "minecraft:damage_sensor": {
+        "triggers": {
+          "cause": "all",
+          "deals_damage": "no"
+        }
+      },
+      "minecraft:collision_box": {
+        "width": 0,
+        "height": 0
+      },
+      "minecraft:type_family": {
+        "family": [
+          "better_containers:tile_entity",
+          "better_containers:custom_chest",
+          "better_containers:double_custom_chest",
+          "inanimate",
+          "nolife"
+        ]
+      },
+      "minecraft:rotation_axis_aligned": {},
+      "minecraft:body_rotation_blocked": {},
+      "minecraft:nameable": {
+        "allow_name_tag_renaming": false,
+        "always_show": false
+      },
+      "minecraft:health": {
+        "value": 1,
+        "min": 1
+      },
+      "minecraft:fire_immune": {},
+      "minecraft:knockback_resistance": {
+        "value": 100,
+        "max": 100
+      },
+      "minecraft:inventory": {
+        "container_type": "container",
+        "inventory_size": 90,
+        "can_be_siphoned_from": true
+      },
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": false
+      },
+      "minecraft:inside_block_notifier": {
+        "block_list": [
+          {
+            "block": {
+              "name": "better_containers:iron_chest"
+            },
+            "exited_block_event": {
+              "event": "better_containers:despawn"
+            }
+          },
+          {
+            "block": {
+              "name": "better_containers:gold_chest"
+            },
+            "exited_block_event": {
+              "event": "better_containers:despawn"
+            }
+          },
+          {
+            "block": {
+              "name": "better_containers:emerald_chest"
+            },
+            "exited_block_event": {
+              "event": "better_containers:despawn"
+            }
+          },
+          {
+            "block": {
+              "name": "better_containers:diamond_chest"
+            },
+            "exited_block_event": {
+              "event": "better_containers:despawn"
+            }
+          },
+          {
+            "block": {
+              "name": "better_containers:netherite_chest"
+            },
+            "exited_block_event": {
+              "event": "better_containers:despawn"
+            }
+          }
+        ]
+      },
+      "minecraft:on_death": {
+        "event": "better_containers:instant_despawn"
+      },
+      "minecraft:persistent": {},
+      "minecraft:spell_effects": {
+        "add_effects": [
+          {
+            "visible": false,
+            "effect": "invisibility",
+            "duration": "infinite"
+          }
+        ]
+      },
+      "minecraft:renders_when_invisible": {}
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "remove": {
+          "component_groups": [
+            "better_containers:closing"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "better_containers:open_close"
+          ]
+        }
+      },
+      "better_containers:despawn": {
+        "add": {
+          "component_groups": [
+            "better_containers:instant_despawn"
+          ]
+        }
+      },
+      "better_containers:instant_despawn": {
+        "add": {
+          "component_groups": [
+            "better_containers:instant_despawn"
+          ]
+        }
+      },
+      "better_containers:open": {
+        "remove": {
+          "component_groups": [
+            "better_containers:closing"
+          ]
+        },
+        "set_property": {
+          "better_containers:is_opened": true
+        }
+      },
+      "better_containers:close": {
+        "add": {
+          "component_groups": [
+            "better_containers:closing"
+          ]
+        },
+        "set_property": {
+          "better_containers:is_opened": false
+        }
+      },
+      "better_containers:open_close": {
+        "add": {
+          "component_groups": [
+            "better_containers:open_close"
+          ]
+        }
+      },
+      "better_containers:closed": {
+        "remove": {
+          "component_groups": [
+            "better_containers:closing"
+          ]
+        }
+      },
+      "better_containers:north_south": {
+        "remove": {
+          "component_groups": [
+            "better_containers:compact_north_south",
+            "better_containers:compact_west_east"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "better_containers:north_south"
+          ]
+        }
+      },
+      "better_containers:west_east": {
+        "remove": {
+          "component_groups": [
+            "better_containers:compact_north_south",
+            "better_containers:compact_west_east"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "better_containers:west_east"
+          ]
+        }
+      },
+      "better_containers:compact": {
+        "sequence": [
+          {
+            "filters": {
+              "test": "is_mark_variant",
+              "operator": "==",
+              "value": 0
+            },
+            "remove": {
+              "component_groups": [
+                "better_containers:north_south"
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "better_containers:compact_north_south"
+              ]
+            },
+            "queue_command": {
+              "command": [
+                "scriptevent better_containers:compact"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "is_mark_variant",
+              "operator": "==",
+              "value": 1
+            },
+            "remove": {
+              "component_groups": [
+                "better_containers:west_east"
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "better_containers:compact_west_east"
+              ]
+            },
+            "queue_command": {
+              "command": [
+                "scriptevent better_containers:compact"
+              ]
+            }
+          }
+        ]
+      },
+      "better_containers:normal_north_south": {
+        "remove": {
+          "component_groups": [
+            "better_containers:compact_north_south"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "better_containers:north_south"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "scriptevent better_containers:normal"
+          ]
+        }
+      },
+      "better_containers:normal_west_east": {
+        "remove": {
+          "component_groups": [
+            "better_containers:compact_west_east"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "better_containers:west_east"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "scriptevent better_containers:normal"
+          ]
+        }
+      }
+    }
+  }
+}

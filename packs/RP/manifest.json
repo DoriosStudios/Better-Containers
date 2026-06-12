@@ -1,0 +1,45 @@
+{
+  "format_version": 2,
+  "metadata": {
+    "product_type": "addon",
+    "authors": [
+      "Better Containers"
+    ]
+  },
+  "header": {
+    "name": "Better Containers RP",
+    "description": "Custom ore chest resource pack",
+    "min_engine_version": [
+      1,
+      21,
+      90
+    ],
+    "uuid": "9aa8d371-f33c-4323-889d-8611b7796e9f",
+    "version": [
+      1,
+      0,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "49d82865-cfa7-4e73-98af-3012521a835b",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "2f7a7a20-3b9b-45f4-9a55-f33a1d003a73",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

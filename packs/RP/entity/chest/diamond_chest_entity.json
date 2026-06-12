@@ -1,0 +1,54 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "better_containers:diamond_chest_entity",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/chest/normal"
+      },
+      "animations": {
+        "open": "animation.better_containers.chest.opening",
+        "close": "animation.better_containers.chest.closing",
+        "north": "animation.better_containers.tile_entity.north",
+        "south": "animation.better_containers.tile_entity.south",
+        "west": "animation.better_containers.tile_entity.west",
+        "east": "animation.better_containers.tile_entity.east",
+        "general_controller": "controller.animation.better_containers.chest"
+      },
+      "scripts": {
+        "pre_animation": [
+          "v.is_opened = query.property('better_containers:is_opened');",
+          "v.timer = q.life_time + 0.6;"
+        ],
+        "animate": [
+          "general_controller",
+          {
+            "north": "query.property('better_containers:rotation') == 'north'"
+          },
+          {
+            "south": "query.property('better_containers:rotation') == 'south'"
+          },
+          {
+            "west": "query.property('better_containers:rotation') == 'west'"
+          },
+          {
+            "east": "query.property('better_containers:rotation') == 'east'"
+          }
+        ]
+      },
+      "geometry": {
+        "default": "geometry.better_containers.chest_entity"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "sound_effects": {
+        "chest_open": "random.chestopen",
+        "chest_close": "random.chestclosed"
+      }
+    }
+  }
+}

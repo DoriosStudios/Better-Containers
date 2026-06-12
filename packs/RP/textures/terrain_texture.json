@@ -1,0 +1,12 @@
+{
+  "resource_pack_name": "Better Containers",
+  "texture_name": "atlas.terrain",
+  "texture_data": {
+    "better_containers_empty": {
+      "textures": "textures/empty"
+    },
+    "better_containers_vanilla_chest": {
+      "textures": "textures/entity/chest/normal"
+    }
+  }
+}

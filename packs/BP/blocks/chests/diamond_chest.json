@@ -1,0 +1,112 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:block": {
+    "description": {
+      "identifier": "better_containers:diamond_chest",
+      "menu_category": {
+        "category": "construction",
+        "group": "better_containers:itemGroup.name.ore_chests"
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ]
+        }
+      },
+      "states": {
+        "better_containers:selection": [
+          false,
+          true
+        ]
+      }
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('better_containers:selection') == true",
+        "components": {
+          "minecraft:selection_box": {
+            "origin": [
+              -7.5,
+              0,
+              -7.5
+            ],
+            "size": [
+              15,
+              15,
+              15
+            ]
+          }
+        }
+      }
+    ],
+    "components": {
+      "minecraft:geometry": "geometry.better_containers.chest",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "better_containers_empty",
+          "render_method": "alpha_test"
+        }
+      },
+      "minecraft:item_visual": {
+        "geometry": "geometry.better_containers.chest",
+        "material_instances": {
+          "*": {
+            "texture": "better_containers_vanilla_chest"
+          }
+        }
+      },
+      "minecraft:map_color": "#66d9e8",
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 2
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 2
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -7.5,
+          0,
+          -7.5
+        ],
+        "size": [
+          15,
+          15,
+          15
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -7.5,
+          0,
+          -7.5
+        ],
+        "size": [
+          15,
+          15,
+          15
+        ]
+      },
+      "minecraft:destruction_particles": {
+        "texture": "better_containers_vanilla_chest"
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      },
+      "minecraft:liquid_detection": {
+        "detection_rules": [
+          {
+            "can_contain_liquid": true,
+            "liquid_type": "water"
+          }
+        ]
+      },
+      "minecraft:precipitation_interactions": {
+        "precipitation_behavior": "obstruct_rain"
+      },
+      "better_containers:chest": {},
+      "tag:minecraft:is_axe_item_destructible": {}
+    }
+  }
+}
