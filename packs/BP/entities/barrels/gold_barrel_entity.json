@@ -81,10 +81,6 @@
         }
       },
       "better_containers:compact": {
-        "minecraft:collision_box": {
-          "width": 0,
-          "height": 0
-        },
         "minecraft:timer": {
           "time": 0.1,
           "time_down_event": {
@@ -92,12 +88,7 @@
           }
         }
       },
-      "better_containers:normal": {
-        "minecraft:collision_box": {
-          "width": 1,
-          "height": 0.5
-        }
-      }
+      "better_containers:normal": {}
     },
     "components": {
       "minecraft:damage_sensor": {
@@ -203,7 +194,20 @@
       "minecraft:on_death": {
         "event": "better_containers:instant_despawn"
       },
-      "minecraft:persistent": {}
+      "minecraft:persistent": {},
+      "minecraft:custom_hit_test": {
+        "hitboxes": [
+          {
+            "width": 1,
+            "height": 0.5,
+            "pivot": [
+              0,
+              0.25,
+              0
+            ]
+          }
+        ]
+      }
     },
     "events": {
       "minecraft:entity_spawned": {
@@ -214,7 +218,7 @@
         },
         "add": {
           "component_groups": [
-            "better_containers:compact",
+            "better_containers:normal",
             "better_containers:open_close"
           ]
         }

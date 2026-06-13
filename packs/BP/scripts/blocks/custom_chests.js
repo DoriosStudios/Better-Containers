@@ -27,88 +27,13 @@ import {
 import {
   createDoubleChestEntity,
   createSingleChestEntity,
-  ensureChestHitboxes,
-  ensureChestNameTags,
+  centerSingleChestEntity,
   findDoubleChestEntityAtBlock,
   registerChestEntityRestoreEvents,
   removeEntity,
-  restoreDoubleChestHitbox,
   setChestNameTag,
   setChestProperties
 } from "../containers/container_entities.js";
-
-const REPAIR_SCAN_RADIUS = 8;
-const REPAIR_SCAN_BATCH_SIZE = 128;
-const queuedRepairChecks = [];
-const queuedRepairKeys = new Set();
-
-function ensureChestEntityForBlock(block, dimension) {
-  if (!block || !CHEST_BLOCK_IDS.has(block.typeId)) return;
-
-  const type = getChestTypeFromBlockId(block.typeId);
-  if (!type) return;
-
-  const location = block.location;
-  if (findDoubleChestEntityAtBlock(dimension, type, location)) return;
-  if (dimension.getEntities({ tags: [getSingleChestTag(type, location)] })[0]) return;
-
-  const rotation = getRotation(block);
-  const sideDirections = getDoubleSideDirections(rotation);
-
-  for (const { dx, dz } of sideDirections) {
-    const neighbor = dimension.getBlock({ x: location.x + dx, y: location.y, z: location.z + dz });
-    if (!neighbor || neighbor.typeId !== block.typeId) continue;
-    if (getRotation(neighbor) !== rotation) continue;
-    if (findDoubleChestEntityAtBlock(dimension, type, neighbor.location)) return;
-
-    createDoubleChestEntity(block, dimension, type, rotation, neighbor.location);
-    return;
-  }
-
-  createSingleChestEntity(block, dimension, type, rotation);
-}
-
-function queueChestRepairScanAroundPlayers() {
-  const seenThisPass = new Set();
-
-  for (const player of world.getPlayers()) {
-    let dimension;
-    let base;
-    try {
-      dimension = player.dimension;
-      base = {
-        x: Math.floor(player.location.x),
-        y: Math.floor(player.location.y),
-        z: Math.floor(player.location.z)
-      };
-    } catch {
-      continue;
-    }
-
-    for (let x = base.x - REPAIR_SCAN_RADIUS; x <= base.x + REPAIR_SCAN_RADIUS; x++) {
-      for (let y = base.y - REPAIR_SCAN_RADIUS; y <= base.y + REPAIR_SCAN_RADIUS; y++) {
-        for (let z = base.z - REPAIR_SCAN_RADIUS; z <= base.z + REPAIR_SCAN_RADIUS; z++) {
-          const key = `${dimension.id}:${x}:${y}:${z}`;
-          if (seenThisPass.has(key) || queuedRepairKeys.has(key)) continue;
-          seenThisPass.add(key);
-          queuedRepairKeys.add(key);
-          queuedRepairChecks.push({ dimension, location: { x, y, z }, key });
-        }
-      }
-    }
-  }
-}
-
-function processQueuedChestRepairChecks() {
-  for (let i = 0; i < REPAIR_SCAN_BATCH_SIZE && queuedRepairChecks.length > 0; i++) {
-    const entry = queuedRepairChecks.shift();
-    queuedRepairKeys.delete(entry.key);
-
-    try {
-      ensureChestEntityForBlock(entry.dimension.getBlock(entry.location), entry.dimension);
-    } catch {}
-  }
-}
 
 function handleChestPlace(block, dimension) {
   if (!CHEST_BLOCK_IDS.has(block.typeId)) return;
@@ -172,6 +97,10 @@ function handleChestBreak(block, dimension, brokenBlockPermutation) {
       setChestNameTag(newSingleEntity, type, false);
       newSingleEntity.addTag(getSingleChestTag(type, otherLocation));
       newSingleEntity.triggerEvent("better_containers:open_close");
+      centerSingleChestEntity(newSingleEntity, type);
+      system.runTimeout(() => {
+        centerSingleChestEntity(newSingleEntity, type);
+      }, 1);
       restoreInventory(newSingleEntity, remainingItems, {
         dropLocation: getCenteredSingleEntityLocation(otherLocation)
       });
@@ -195,11 +124,13 @@ function handleChestCompactState(id, sourceEntity) {
 
   if (id === "better_containers:compact") {
     setSelectionForBlocks(sourceEntity.dimension, getDoubleBlockPositions(sourceEntity), false);
-    system.runTimeout(() => restoreDoubleChestHitbox(sourceEntity), 2);
+    system.runTimeout(() => {
+      setSelectionForBlocks(sourceEntity.dimension, getDoubleBlockPositions(sourceEntity), true);
+    }, 2);
     return;
   }
 
-  restoreDoubleChestHitbox(sourceEntity);
+  setSelectionForBlocks(sourceEntity.dimension, getDoubleBlockPositions(sourceEntity), true);
 }
 
 system.beforeEvents.startup.subscribe((event) => {
@@ -233,8 +164,3 @@ registerChestEntityRestoreEvents();
 system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity }) => {
   handleChestCompactState(id, sourceEntity);
 });
-
-system.runInterval(processQueuedChestRepairChecks, 1);
-system.runInterval(ensureChestNameTags, 100);
-system.runInterval(ensureChestHitboxes, 100);
-system.runInterval(queueChestRepairScanAroundPlayers, 100);

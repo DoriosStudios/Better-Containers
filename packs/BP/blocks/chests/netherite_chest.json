@@ -104,6 +104,7 @@
         "precipitation_behavior": "obstruct_rain"
       },
       "better_containers:chest": {},
+      "tag:dorios:item": {},
       "tag:minecraft:is_axe_item_destructible": {}
     }
   }

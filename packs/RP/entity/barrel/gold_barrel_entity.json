@@ -3,7 +3,6 @@
   "minecraft:client_entity": {
     "description": {
       "identifier": "better_containers:gold_barrel_entity",
-      "shadow_size": 0,
       "materials": {
         "default": "entity_alphatest"
       },

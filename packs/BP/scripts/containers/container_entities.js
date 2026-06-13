@@ -118,9 +118,36 @@ export function spawnDoubleChestEntity(dimension, entityId, locationA, locationB
 
 export function restoreDoubleChestHitbox(entity, rotation = entity.getProperty?.("better_containers:rotation") ?? "north") {
   try {
-    entity.triggerEvent(getDoubleChestOrientationEvent(rotation));
     setSelectionForBlocks(entity.dimension, getDoubleBlockPositions(entity), true);
   } catch {}
+}
+
+function runNextTick(callback) {
+  system.runTimeout(callback, 1);
+}
+
+function finalizeSingleChestEntity(entity, type, location, rotation) {
+  entity.setProperty?.("better_containers:rotation", rotation);
+  setChestProperties(entity, type);
+  setChestNameTag(entity, type, false);
+  entity.addTag(getSingleChestTag(type, location));
+  entity.triggerEvent("better_containers:open_close");
+  centerSingleChestEntity(entity, type);
+  runNextTick(() => {
+    centerSingleChestEntity(entity, type);
+  });
+}
+
+function finalizeDoubleChestEntity(entity, type, locationA, locationB, rotation) {
+  entity.setProperty?.("better_containers:rotation", rotation);
+  setChestProperties(entity, type);
+  setChestNameTag(entity, type, true);
+  ensureDoubleChestTags(entity, type, locationA, locationB);
+  entity.triggerEvent("better_containers:open_close");
+  centerDoubleChestEntity(entity, type);
+  runNextTick(() => {
+    centerDoubleChestEntity(entity, type);
+  });
 }
 
 function getSuppressedChestRestoreKeys(entity) {
@@ -254,11 +281,7 @@ function recreateKilledChest(record) {
       const entity = dimension.spawnEntity(definition.singleEntityId, getCenteredSingleEntityLocation(remainingLocation));
       if (!entity) return false;
 
-      entity.setProperty?.("better_containers:rotation", record.rotation);
-      setChestProperties(entity, record.type);
-      setChestNameTag(entity, record.type, false);
-      entity.addTag(remainingKey);
-      entity.triggerEvent("better_containers:open_close");
+      finalizeSingleChestEntity(entity, record.type, remainingLocation, record.rotation);
       restoreInventory(entity, remainingItems);
       setSelectionForBlocks(dimension, [remainingLocation], false);
       return true;
@@ -280,11 +303,7 @@ function recreateKilledChest(record) {
 
     if (!entity) return false;
 
-    entity.setProperty?.("better_containers:rotation", record.rotation);
-    setChestProperties(entity, record.type);
-    setChestNameTag(entity, record.type, true);
-    ensureDoubleChestTags(entity, record.type, record.locationA, record.locationB);
-    entity.triggerEvent("better_containers:open_close");
+    finalizeDoubleChestEntity(entity, record.type, record.locationA, record.locationB, record.rotation);
     restoreInventory(entity, record.inventory);
     setSelectionForBlocks(dimension, [record.locationA, record.locationB], true);
     return true;
@@ -305,11 +324,7 @@ function recreateKilledChest(record) {
   const entity = dimension.spawnEntity(definition.singleEntityId, getCenteredSingleEntityLocation(record.location));
   if (!entity) return false;
 
-  entity.setProperty?.("better_containers:rotation", record.rotation);
-  setChestProperties(entity, record.type);
-  setChestNameTag(entity, record.type, false);
-  entity.addTag(record.key);
-  entity.triggerEvent("better_containers:open_close");
+  finalizeSingleChestEntity(entity, record.type, record.location, record.rotation);
   restoreInventory(entity, record.inventory);
   setSelectionForBlocks(dimension, [record.location], false);
   return true;
@@ -375,6 +390,34 @@ export function ensureChestNameTags() {
             centerDoubleChestEntity(entity, type);
             restoreDoubleChestHitbox(entity);
           }
+        } catch {}
+      }
+    }
+  }
+}
+
+export function ensureChestEntitiesStayUnmounted() {
+  for (const dimensionId of DIMENSION_IDS) {
+    let dimension;
+    try {
+      dimension = world.getDimension(dimensionId);
+    } catch {
+      continue;
+    }
+
+    for (const type of CHEST_TYPES) {
+      const definition = getChestDefinition(type);
+      for (const entity of dimension.getEntities({ type: definition.singleEntityId })) {
+        try {
+          if (ejectChestFromVehicle(entity)) centerSingleChestEntity(entity, type);
+        } catch {}
+      }
+
+      for (const entity of dimension.getEntities({ type: definition.doubleEntityId })) {
+        try {
+          if (!ejectChestFromVehicle(entity)) continue;
+          centerDoubleChestEntity(entity, type);
+          restoreDoubleChestHitbox(entity);
         } catch {}
       }
     }
@@ -457,14 +500,17 @@ export function createSingleChestEntity(block, dimension, type, rotation) {
   if (!definition) return;
 
   const location = block.location;
+  const existing = dimension.getEntities({ tags: [getSingleChestTag(type, location)] })[0];
+  if (existing) {
+    finalizeSingleChestEntity(existing, type, location, rotation);
+    setSelectionForBlocks(dimension, [location], false);
+    return;
+  }
+
   const entity = dimension.spawnEntity(definition.singleEntityId, getCenteredSingleEntityLocation(location));
   if (!entity) return;
 
-  entity.setProperty?.("better_containers:rotation", rotation);
-  setChestProperties(entity, type);
-  setChestNameTag(entity, type, false);
-  entity.addTag(getSingleChestTag(type, location));
-  entity.triggerEvent("better_containers:open_close");
+  finalizeSingleChestEntity(entity, type, location, rotation);
   setSelectionForBlocks(dimension, [location], false);
 }
 
@@ -473,14 +519,18 @@ export function createDoubleChestEntity(block, dimension, type, rotation, neighb
   if (!definition) return;
 
   const location = block.location;
+  const existing = findDoubleChestEntityAtBlock(dimension, type, location)?.entity
+    ?? findDoubleChestEntityAtBlock(dimension, type, neighborLocation)?.entity;
+  if (existing) {
+    finalizeDoubleChestEntity(existing, type, location, neighborLocation, rotation);
+    setSelectionForBlocks(dimension, [location, neighborLocation], true);
+    return;
+  }
+
   const doubleEntity = spawnDoubleChestEntity(dimension, definition.doubleEntityId, location, neighborLocation, rotation);
   if (!doubleEntity) return;
 
-  doubleEntity.setProperty?.("better_containers:rotation", rotation);
-  setChestProperties(doubleEntity, type);
-  setChestNameTag(doubleEntity, type, true);
-  ensureDoubleChestTags(doubleEntity, type, location, neighborLocation);
-  doubleEntity.triggerEvent("better_containers:open_close");
+  finalizeDoubleChestEntity(doubleEntity, type, location, neighborLocation, rotation);
   setSelectionForBlocks(dimension, [location, neighborLocation], true);
 
   const doubleInventory = doubleEntity.getComponent("inventory")?.container;

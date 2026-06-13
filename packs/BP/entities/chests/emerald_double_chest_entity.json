@@ -110,18 +110,18 @@
               "width": 1,
               "height": 0.5,
               "pivot": [
-                0.5,
-                0.25,
-                0
+                  0.5,
+                  0.25,
+                  0
               ]
             },
             {
               "width": 1,
               "height": 0.5,
               "pivot": [
-                -0.5,
-                0.25,
-                0
+                  -0.5,
+                  0.25,
+                  0
               ]
             }
           ]
@@ -137,18 +137,18 @@
               "width": 1,
               "height": 0.5,
               "pivot": [
-                0,
-                0.25,
-                0.5
+                  0,
+                  0.25,
+                  0.5
               ]
             },
             {
               "width": 1,
               "height": 0.5,
               "pivot": [
-                0,
-                0.25,
-                -0.5
+                  0,
+                  0.25,
+                  -0.5
               ]
             }
           ]
@@ -173,6 +173,7 @@
           "better_containers:tile_entity",
           "better_containers:custom_chest",
           "better_containers:double_custom_chest",
+          "dorios:container",
           "inanimate",
           "nolife"
         ]
@@ -359,16 +360,6 @@
               "operator": "==",
               "value": 0
             },
-            "remove": {
-              "component_groups": [
-                "better_containers:north_south"
-              ]
-            },
-            "add": {
-              "component_groups": [
-                "better_containers:compact_north_south"
-              ]
-            },
             "queue_command": {
               "command": [
                 "scriptevent better_containers:compact"
@@ -380,16 +371,6 @@
               "test": "is_mark_variant",
               "operator": "==",
               "value": 1
-            },
-            "remove": {
-              "component_groups": [
-                "better_containers:west_east"
-              ]
-            },
-            "add": {
-              "component_groups": [
-                "better_containers:compact_west_east"
-              ]
             },
             "queue_command": {
               "command": [
@@ -405,11 +386,6 @@
             "better_containers:compact_north_south"
           ]
         },
-        "add": {
-          "component_groups": [
-            "better_containers:north_south"
-          ]
-        },
         "queue_command": {
           "command": [
             "scriptevent better_containers:normal"
@@ -420,11 +396,6 @@
         "remove": {
           "component_groups": [
             "better_containers:compact_west_east"
-          ]
-        },
-        "add": {
-          "component_groups": [
-            "better_containers:west_east"
           ]
         },
         "queue_command": {
