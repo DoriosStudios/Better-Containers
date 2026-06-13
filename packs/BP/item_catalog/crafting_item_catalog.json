@@ -20,7 +20,12 @@
               "better_containers:gold_barrel",
               "better_containers:emerald_barrel",
               "better_containers:diamond_barrel",
-              "better_containers:netherite_barrel"
+              "better_containers:netherite_barrel",
+              "better_containers:iron_shulker",
+              "better_containers:gold_shulker",
+              "better_containers:emerald_shulker",
+              "better_containers:diamond_shulker",
+              "better_containers:netherite_shulker"
             ]
           }
         ]

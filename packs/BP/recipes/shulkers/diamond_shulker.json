@@ -1,0 +1,33 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "better_containers:diamond_shulker"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "###",
+      "#S#",
+      "###"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:diamond"
+      },
+      "S": {
+        "item": "minecraft:shulker_box"
+      }
+    },
+    "result": {
+      "item": "better_containers:diamond_shulker",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "minecraft:shulker_box"
+      }
+    ]
+  }
+}

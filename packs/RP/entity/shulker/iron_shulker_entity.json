@@ -1,0 +1,42 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "better_containers:iron_shulker_entity",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/shulker/shulker"
+      },
+      "animations": {
+        "north": "animation.better_containers.tile_entity.north",
+        "south": "animation.better_containers.tile_entity.south",
+        "west": "animation.better_containers.tile_entity.west",
+        "east": "animation.better_containers.tile_entity.east"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "north": "query.property('better_containers:rotation') == 'north'"
+          },
+          {
+            "south": "query.property('better_containers:rotation') == 'south'"
+          },
+          {
+            "west": "query.property('better_containers:rotation') == 'west'"
+          },
+          {
+            "east": "query.property('better_containers:rotation') == 'east'"
+          }
+        ]
+      },
+      "geometry": {
+        "default": "geometry.better_containers.shulker_entity"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

@@ -15,6 +15,11 @@
     "ui/ore_barrels/single_barrels/gold_barrel.json",
     "ui/ore_barrels/single_barrels/emerald_barrel.json",
     "ui/ore_barrels/single_barrels/diamond_barrel.json",
-    "ui/ore_barrels/single_barrels/netherite_barrel.json"
+    "ui/ore_barrels/single_barrels/netherite_barrel.json",
+    "ui/ore_shulkers/single_shulkers/iron_shulker.json",
+    "ui/ore_shulkers/single_shulkers/gold_shulker.json",
+    "ui/ore_shulkers/single_shulkers/emerald_shulker.json",
+    "ui/ore_shulkers/single_shulkers/diamond_shulker.json",
+    "ui/ore_shulkers/single_shulkers/netherite_shulker.json"
   ]
 }

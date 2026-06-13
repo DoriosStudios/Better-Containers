@@ -10,6 +10,9 @@
     },
     "better_containers_vanilla_barrel": {
       "textures": "textures/blocks/barrel_side"
+    },
+    "better_containers_vanilla_shulker": {
+      "textures": "textures/entity/shulker/shulker"
     }
   }
 }

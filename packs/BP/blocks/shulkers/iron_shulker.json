@@ -1,0 +1,88 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:block": {
+    "description": {
+      "identifier": "better_containers:iron_shulker",
+      "menu_category": {
+        "category": "construction",
+        "group": "better_containers:itemGroup.name.ore_chests"
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ]
+        }
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.better_containers.shulker",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "better_containers_empty",
+          "render_method": "alpha_test"
+        }
+      },
+      "minecraft:item_visual": {
+        "geometry": "geometry.better_containers.shulker",
+        "material_instances": {
+          "*": {
+            "texture": "better_containers_vanilla_shulker"
+          }
+        }
+      },
+      "minecraft:map_color": "#d8d8d8",
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 2
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 2
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          16,
+          16
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          16,
+          16
+        ]
+      },
+      "minecraft:destruction_particles": {
+        "texture": "better_containers_vanilla_shulker"
+      },
+      "minecraft:loot": "loot_tables/blocks/empty.json",
+      "minecraft:light_dampening": 0,
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      },
+      "minecraft:liquid_detection": {
+        "detection_rules": [
+          {
+            "can_contain_liquid": true,
+            "liquid_type": "water"
+          }
+        ]
+      },
+      "minecraft:precipitation_interactions": {
+        "precipitation_behavior": "obstruct_rain"
+      },
+      "better_containers:shulker": {},
+      "tag:minecraft:is_pickaxe_item_destructible": {}
+    }
+  }
+}
