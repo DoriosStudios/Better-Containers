@@ -5,7 +5,6 @@ import {
 } from "./shulker_definitions.js";
 
 const MAX_LORE_ITEMS = 5;
-const HIDDEN_LORE_COLOR = "\u00a70";
 
 function getItemDisplayInfo(item) {
   try {
@@ -52,28 +51,7 @@ function getLoreLine(entry) {
   };
 }
 
-function appendHiddenStructureKey(lore, structureKey) {
-  if (!structureKey) return lore.length > 0 ? lore : undefined;
-
-  const hiddenKey = { text: `${HIDDEN_LORE_COLOR}${structureKey}` };
-  const lastLine = lore[lore.length - 1];
-
-  if (!lastLine) return [hiddenKey];
-  if (typeof lastLine === "string") {
-    lore[lore.length - 1] = { rawtext: [{ text: lastLine }, hiddenKey] };
-    return lore;
-  }
-
-  if (Array.isArray(lastLine.rawtext)) {
-    lastLine.rawtext.push(hiddenKey);
-    return lore;
-  }
-
-  lore[lore.length - 1] = { rawtext: [lastLine, hiddenKey] };
-  return lore;
-}
-
-function getInventoryPreviewLore(items = [], structureKey) {
+function getInventoryPreviewLore(items = []) {
   const entriesByKey = new Map();
 
   for (const item of items) {
@@ -99,7 +77,7 @@ function getInventoryPreviewLore(items = [], structureKey) {
   const remaining = entries.length - MAX_LORE_ITEMS;
 
   if (remaining > 0) lore.push({ text: `\u00a77and ${remaining} more...` });
-  return appendHiddenStructureKey(lore, structureKey);
+  return lore.length > 0 ? lore : undefined;
 }
 
 export function getShulkerStructureKeyFromItem(item) {
@@ -115,7 +93,7 @@ export function setShulkerStructureKeyOnItem(item, structureKey, items = []) {
   try {
     if (structureKey) {
       item.setDynamicProperty(SHULKER_STRUCTURE_PROPERTY, structureKey);
-      item.setLore(getInventoryPreviewLore(items, structureKey));
+      item.setLore(getInventoryPreviewLore(items));
     } else {
       item.setDynamicProperty(SHULKER_STRUCTURE_PROPERTY, undefined);
       item.setLore(undefined);
