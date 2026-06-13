@@ -3,7 +3,7 @@
   "minecraft:crafting_items_catalog": {
     "categories": [
       {
-        "category_name": "construction",
+        "category_name": "items",
         "groups": [
           {
             "group_identifier": {
@@ -15,12 +15,28 @@
               "better_containers:gold_chest",
               "better_containers:emerald_chest",
               "better_containers:diamond_chest",
-              "better_containers:netherite_chest",
+              "better_containers:netherite_chest"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "better_containers:iron_barrel",
+              "name": "better_containers:itemGroup.name.ore_barrels"
+            },
+            "items": [
               "better_containers:iron_barrel",
               "better_containers:gold_barrel",
               "better_containers:emerald_barrel",
               "better_containers:diamond_barrel",
-              "better_containers:netherite_barrel",
+              "better_containers:netherite_barrel"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "better_containers:iron_shulker",
+              "name": "better_containers:itemGroup.name.ore_shulkers"
+            },
+            "items": [
               "better_containers:iron_shulker",
               "better_containers:gold_shulker",
               "better_containers:emerald_shulker",

@@ -1,10 +1,13 @@
 import { ItemStack } from "@minecraft/server";
 import {
-  SHULKER_STRUCTURE_PROPERTY,
+  SHULKER_STRUCTURE_ID_PREFIX,
+  SHULKER_STRUCTURE_TOKEN_PREFIX,
+  SHULKER_STRUCTURE_TOKEN_RESET,
   getShulkerDefinition
 } from "./shulker_definitions.js";
 
 const MAX_LORE_ITEMS = 5;
+const STRUCTURE_INDEX_PATTERN = /^(\d+)$/;
 
 function getItemDisplayInfo(item) {
   try {
@@ -44,7 +47,7 @@ function getLoreLine(entry) {
 
   return {
     rawtext: [
-      { text: "\u00a77" },
+      { text: "\u00a7r\u00a77" },
       { translate: entry.name },
       { text: ` x${entry.amount}` }
     ]
@@ -76,26 +79,110 @@ function getInventoryPreviewLore(items = []) {
   const lore = entries.slice(0, MAX_LORE_ITEMS).map(getLoreLine);
   const remaining = entries.length - MAX_LORE_ITEMS;
 
-  if (remaining > 0) lore.push({ text: `\u00a77and ${remaining} more...` });
+  if (remaining > 0) lore.push({ text: `\u00a7r\u00a77and ${remaining} more...` });
   return lore.length > 0 ? lore : undefined;
 }
 
-export function getShulkerStructureKeyFromItem(item) {
-  try {
-    const key = item?.getDynamicProperty(SHULKER_STRUCTURE_PROPERTY);
-    return typeof key === "string" && key.length > 0 ? key : undefined;
-  } catch {
-    return undefined;
+function appendHiddenStructureToken(lore, structureKey) {
+  const token = getShulkerStructureTokenFromKey(structureKey);
+  if (!token) return lore?.length > 0 ? lore : undefined;
+
+  const lines = lore?.length > 0 ? lore : [];
+  const lastLine = lines[lines.length - 1];
+  const hiddenToken = { text: token };
+
+  if (!lastLine) return [hiddenToken];
+  if (Array.isArray(lastLine.rawtext)) {
+    lastLine.rawtext.push(hiddenToken);
+    return lines;
   }
+
+  lines[lines.length - 1] = { rawtext: [lastLine, hiddenToken] };
+  return lines;
+}
+
+export function getShulkerStructureKeyFromIndex(index) {
+  const normalizedIndex = Math.max(0, Math.floor(Number(index) || 0));
+  return `${SHULKER_STRUCTURE_ID_PREFIX}${normalizedIndex}`;
+}
+
+function getShulkerStructureIndexFromKey(structureKey) {
+  if (typeof structureKey !== "string" || !structureKey.startsWith(SHULKER_STRUCTURE_ID_PREFIX)) return undefined;
+
+  const index = structureKey.slice(SHULKER_STRUCTURE_ID_PREFIX.length);
+  return STRUCTURE_INDEX_PATTERN.test(index) ? Number(index) : undefined;
+}
+
+function getShulkerStructureTokenFromIndex(index) {
+  const digits = String(Math.max(0, Math.floor(Number(index) || 0)));
+  return `${SHULKER_STRUCTURE_TOKEN_PREFIX}${[...digits].map((digit) => `\u00a7${digit}`).join("")}${SHULKER_STRUCTURE_TOKEN_RESET}`;
+}
+
+function getShulkerStructureIndexFromToken(token) {
+  if (typeof token !== "string") return undefined;
+
+  const tokenStart = token.lastIndexOf(SHULKER_STRUCTURE_TOKEN_PREFIX);
+  if (tokenStart < 0) return undefined;
+
+  const resetIndex = token.indexOf(SHULKER_STRUCTURE_TOKEN_RESET, tokenStart + SHULKER_STRUCTURE_TOKEN_PREFIX.length);
+  const tokenEnd = resetIndex >= 0 ? resetIndex : token.length;
+  const encodedDigits = token.slice(tokenStart + SHULKER_STRUCTURE_TOKEN_PREFIX.length, tokenEnd);
+  const digits = [];
+
+  for (let i = 0; i < encodedDigits.length; i += 2) {
+    if (encodedDigits[i] !== "\u00a7") return undefined;
+    const digit = encodedDigits[i + 1];
+    if (!/^\d$/.test(digit)) return undefined;
+    digits.push(digit);
+  }
+
+  return digits.length > 0 ? Number(digits.join("")) : undefined;
+}
+
+function getShulkerStructureTokenFromKey(structureKey) {
+  const index = getShulkerStructureIndexFromKey(structureKey);
+  return index === undefined ? undefined : getShulkerStructureTokenFromIndex(index);
+}
+
+function getShulkerStructureKeyFromToken(token) {
+  const index = getShulkerStructureIndexFromToken(token);
+  return index === undefined ? undefined : getShulkerStructureKeyFromIndex(index);
+}
+
+function collectRawMessageText(message) {
+  if (!message) return "";
+  if (typeof message === "string") return message;
+  if (Array.isArray(message)) return message.map(collectRawMessageText).join("");
+
+  let text = typeof message.text === "string" ? message.text : "";
+  if (Array.isArray(message.rawtext)) text += message.rawtext.map(collectRawMessageText).join("");
+  if (message.with && typeof message.with !== "string") text += collectRawMessageText(message.with);
+  return text;
+}
+
+function getLastLoreLineText(item) {
+  try {
+    const rawLore = item?.getRawLore?.() ?? [];
+    if (rawLore.length > 0) return collectRawMessageText(rawLore[rawLore.length - 1]);
+  } catch {}
+
+  try {
+    const lore = item?.getLore?.() ?? [];
+    if (lore.length > 0) return lore[lore.length - 1];
+  } catch {}
+
+  return undefined;
+}
+
+export function getShulkerStructureKeyFromItem(item) {
+  return getShulkerStructureKeyFromToken(getLastLoreLineText(item));
 }
 
 export function setShulkerStructureKeyOnItem(item, structureKey, items = []) {
   try {
     if (structureKey) {
-      item.setDynamicProperty(SHULKER_STRUCTURE_PROPERTY, structureKey);
-      item.setLore(getInventoryPreviewLore(items));
+      item.setLore(appendHiddenStructureToken(getInventoryPreviewLore(items), structureKey));
     } else {
-      item.setDynamicProperty(SHULKER_STRUCTURE_PROPERTY, undefined);
       item.setLore(undefined);
     }
   } catch {}

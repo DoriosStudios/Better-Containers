@@ -4,8 +4,8 @@
     "description": {
       "identifier": "better_containers:iron_shulker",
       "menu_category": {
-        "category": "construction",
-        "group": "better_containers:itemGroup.name.ore_chests"
+        "category": "items",
+        "group": "better_containers:itemGroup.name.ore_shulkers"
       }
     },
     "components": {

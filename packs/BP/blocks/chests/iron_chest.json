@@ -4,7 +4,7 @@
     "description": {
       "identifier": "better_containers:iron_chest",
       "menu_category": {
-        "category": "construction",
+        "category": "items",
         "group": "better_containers:itemGroup.name.ore_chests"
       },
       "traits": {

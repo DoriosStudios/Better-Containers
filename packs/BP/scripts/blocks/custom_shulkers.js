@@ -1,8 +1,9 @@
-import { EquipmentSlot, GameMode, StructureSaveMode, system, world } from "@minecraft/server";
+import { EquipmentSlot, StructureSaveMode, system, world } from "@minecraft/server";
 import {
   SHULKER_BLOCK_IDS,
   SHULKER_COMPONENT_ID,
   SHULKER_ENTITY_IDS,
+  SHULKER_STRUCTURE_COUNTER_PROPERTY,
   getShulkerDefinition,
   getShulkerNameTag,
   getShulkerTypeFromBlockId,
@@ -10,6 +11,7 @@ import {
 } from "../containers/shulker_definitions.js";
 import {
   createShulkerItem,
+  getShulkerStructureKeyFromIndex,
   getShulkerStructureKeyFromItem
 } from "../containers/shulker_item_inventory.js";
 import {
@@ -22,7 +24,6 @@ import { getRotation, locationsClose } from "../containers/container_locations.j
 const pendingPlacementStructures = new Map();
 const killedShulkerRestores = new Map();
 const suppressedShulkerRestoreKeys = new Set();
-const SHULKER_STRUCTURE_PREFIX = "better_containers:shulker_";
 const SHULKER_STRUCTURE_STORAGE_TAG_PREFIX = "shulker_structure_";
 
 function getShulkerTag(type, location) {
@@ -139,35 +140,51 @@ function getDimensionMinY(dimension) {
   }
 }
 
-function generateUuid() {
-  const hex = [];
-  for (let i = 0; i < 36; i++) hex[i] = Math.floor(Math.random() * 16).toString(16);
-
-  hex[14] = "4";
-  hex[19] = ((Number.parseInt(hex[19], 16) & 0x3) | 0x8).toString(16);
-  hex[8] = hex[13] = hex[18] = hex[23] = "-";
-  return hex.join("");
-}
-
-function createUniqueShulkerStructureKey() {
-  for (let attempt = 0; attempt < 8; attempt++) {
-    const key = `${SHULKER_STRUCTURE_PREFIX}${generateUuid()}`;
-    try {
-      if (!world.structureManager.get(key)) return key;
-    } catch {
-      return key;
-    }
-  }
-
-  return `${SHULKER_STRUCTURE_PREFIX}${Date.now().toString(16)}_${Math.floor(Math.random() * 0xfffffff).toString(16)}`;
-}
-
 function getShulkerStorageBlockLocation(dimension, sourceLocation) {
   return {
     x: sourceLocation.x,
     y: getDimensionMinY(dimension),
     z: sourceLocation.z
   };
+}
+
+function getStoredShulkerStructureCounter() {
+  try {
+    const value = world.getDynamicProperty(SHULKER_STRUCTURE_COUNTER_PROPERTY);
+    return Math.max(0, Math.floor(Number(value) || 0));
+  } catch {
+    return 0;
+  }
+}
+
+function setStoredShulkerStructureCounter(value) {
+  try {
+    world.setDynamicProperty(SHULKER_STRUCTURE_COUNTER_PROPERTY, Math.max(0, Math.floor(Number(value) || 0)));
+  } catch {}
+}
+
+function createUniqueShulkerStructureKey() {
+  let index = getStoredShulkerStructureCounter();
+
+  for (let attempt = 0; attempt < 10000; attempt++) {
+    const key = getShulkerStructureKeyFromIndex(index);
+    let exists = false;
+
+    try {
+      exists = Boolean(world.structureManager.get(key));
+    } catch {}
+
+    if (!exists) {
+      setStoredShulkerStructureCounter(index + 1);
+      return key;
+    }
+
+    index++;
+  }
+
+  const fallbackIndex = Date.now();
+  setStoredShulkerStructureCounter(fallbackIndex + 1);
+  return getShulkerStructureKeyFromIndex(fallbackIndex);
 }
 
 function getShulkerStructureStorageTag(structureKey) {
@@ -364,14 +381,6 @@ function handleShulkerPlace(block, dimension) {
   createShulkerEntity(block, dimension, type, getRotation(block), takePlacementStructureKey(block, dimension, type));
 }
 
-function shouldDropForPlayer(player) {
-  try {
-    return player?.getGameMode?.() !== GameMode.Creative;
-  } catch {
-    return true;
-  }
-}
-
 function removeEmptyVanillaDrop(dimension, location, blockItemId) {
   try {
     const oldItemEntity = dimension
@@ -552,7 +561,7 @@ system.beforeEvents.startup.subscribe((event) => {
     },
     onPlayerBreak({ block, dimension, brokenBlockPermutation, player }) {
       handleShulkerBreak(block, dimension, brokenBlockPermutation, {
-        dropItem: shouldDropForPlayer(player),
+        dropItem: true,
         player
       });
     }

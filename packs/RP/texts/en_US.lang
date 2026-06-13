@@ -1,4 +1,6 @@
 better_containers:itemGroup.name.ore_chests=Ore Chests
+better_containers:itemGroup.name.ore_barrels=Ore Barrels
+better_containers:itemGroup.name.ore_shulkers=Ore Shulkers
 item.better_containers:iron_chest=Iron Chest
 tile.better_containers:iron_chest.name=Iron Chest
 entity.better_containers:iron_chest.name=Iron Chest

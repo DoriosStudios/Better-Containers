@@ -1,5 +1,8 @@
 export const SHULKER_COMPONENT_ID = "better_containers:shulker";
-export const SHULKER_STRUCTURE_PROPERTY = "shulker_structure_key";
+export const SHULKER_STRUCTURE_COUNTER_PROPERTY = "better_containers:shulker_structure_counter";
+export const SHULKER_STRUCTURE_ID_PREFIX = "better_containers:shulker_";
+export const SHULKER_STRUCTURE_TOKEN_PREFIX = "\u00a7b\u00a7c\u00a7s";
+export const SHULKER_STRUCTURE_TOKEN_RESET = "\u00a7r";
 export const DIMENSION_IDS = ["overworld", "nether", "the_end"];
 
 export const SHULKER_DEFINITIONS = {

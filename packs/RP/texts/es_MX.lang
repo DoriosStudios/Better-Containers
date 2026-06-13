@@ -1,4 +1,6 @@
 better_containers:itemGroup.name.ore_chests=Cofres de minerales
+better_containers:itemGroup.name.ore_barrels=Barriles de minerales
+better_containers:itemGroup.name.ore_shulkers=Shulkers de minerales
 item.better_containers:iron_chest=Cofre de Hierro
 tile.better_containers:iron_chest.name=Cofre de Hierro
 entity.better_containers:iron_chest.name=Cofre de Hierro
