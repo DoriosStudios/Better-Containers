@@ -4,8 +4,8 @@
     {
       "description": {
         "identifier": "geometry.better_containers.barrel",
-        "texture_width": 16,
-        "texture_height": 16,
+        "texture_width": 64,
+        "texture_height": 64,
         "visible_bounds_width": 2,
         "visible_bounds_height": 2,
         "visible_bounds_offset": [
@@ -34,10 +34,65 @@
                 16,
                 16
               ],
-              "uv": [
+              "uv": {
+                "north": { "uv": [0, 16], "uv_size": [16, 16] },
+                "east": { "uv": [16, 16], "uv_size": [16, 16] },
+                "south": { "uv": [32, 16], "uv_size": [16, 16] },
+                "west": { "uv": [48, 16], "uv_size": [16, 16] },
+                "up": { "uv": [16, 0], "uv_size": [16, 16] },
+                "down": { "uv": [32, 0], "uv_size": [16, 16] }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.better_containers.barrel_item",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [
+          0,
+          1,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "barrel",
+          "pivot": [
+            0,
+            8,
+            0
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
                 0,
-                0
-              ]
+                -8
+              ],
+              "size": [
+                16,
+                16,
+                16
+              ],
+              "uv": {
+                "north": { "uv": [0, 16], "uv_size": [16, 16] },
+                "east": { "uv": [16, 16], "uv_size": [16, 16] },
+                "south": { "uv": [32, 16], "uv_size": [16, 16] },
+                "west": { "uv": [48, 16], "uv_size": [16, 16] },
+                "up": { "uv": [16, 0], "uv_size": [16, 16] },
+                "down": { "uv": [32, 0], "uv_size": [16, 16] }
+              }
             }
           ]
         }

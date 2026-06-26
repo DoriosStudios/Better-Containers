@@ -4,7 +4,7 @@
     {
       "description": {
         "identifier": "geometry.better_containers.double_chest",
-        "texture_width": 128,
+        "texture_width": 64,
         "texture_height": 64,
         "visible_bounds_width": 3,
         "visible_bounds_height": 1.5,
@@ -34,10 +34,13 @@
                 10,
                 14
               ],
-              "uv": [
-                0,
-                19
-              ]
+              "uv": {
+                "north": { "uv": [0, 19], "uv_size": [32, 10] },
+                "east": { "uv": [48, 19], "uv_size": [16, 10] },
+                "south": { "uv": [0, 19], "uv_size": [32, 10] },
+                "west": { "uv": [32, 19], "uv_size": [16, 10] },
+                "down": { "uv": [32, 16], "uv_size": [-32, -16] }
+              }
             },
             {
               "origin": [
@@ -50,26 +53,13 @@
                 4,
                 14
               ],
-              "uv": [
-                0,
-                0
-              ]
-            },
-            {
-              "origin": [
-                -1,
-                6,
-                -8
-              ],
-              "size": [
-                2,
-                4,
-                1
-              ],
-              "uv": [
-                0,
-                0
-              ]
+              "uv": {
+                "north": { "uv": [0, 15], "uv_size": [32, 4] },
+                "east": { "uv": [48, 15], "uv_size": [16, 4] },
+                "south": { "uv": [0, 15], "uv_size": [32, 4] },
+                "west": { "uv": [32, 15], "uv_size": [16, 4] },
+                "up": { "uv": [32, 16], "uv_size": [-32, -16] }
+              }
             }
           ]
         }

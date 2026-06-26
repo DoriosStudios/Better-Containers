@@ -4,8 +4,8 @@
     {
       "description": {
         "identifier": "geometry.better_containers.barrel_entity",
-        "texture_width": 16,
-        "texture_height": 16,
+        "texture_width": 64,
+        "texture_height": 64,
         "visible_bounds_width": 2,
         "visible_bounds_height": 2,
         "visible_bounds_offset": [
@@ -34,10 +34,14 @@
                 16,
                 16
               ],
-              "uv": [
-                0,
-                0
-              ]
+              "uv": {
+                "north": { "uv": [0, 16], "uv_size": [16, 16] },
+                "east": { "uv": [16, 16], "uv_size": [16, 16] },
+                "south": { "uv": [32, 16], "uv_size": [16, 16] },
+                "west": { "uv": [48, 16], "uv_size": [16, 16] },
+                "up": { "uv": [16, 0], "uv_size": [16, 16] },
+                "down": { "uv": [32, 0], "uv_size": [16, 16] }
+              }
             }
           ]
         }

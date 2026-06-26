@@ -1,0 +1,81 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.better_containers.barrel.orientation.up": {
+      "loop": true,
+      "bones": {
+        "bone": {
+          "rotation": [180, 0, 0]
+        }
+      }
+    },
+    "animation.better_containers.barrel.orientation.down": {
+      "loop": true,
+      "bones": {
+        "bone": {
+          "rotation": [0, 0, 0]
+        }
+      }
+    },
+    "animation.better_containers.barrel.orientation.north": {
+      "loop": true,
+      "bones": {
+        "bone": {
+          "rotation": [90, 0, 0]
+        }
+      }
+    },
+    "animation.better_containers.barrel.orientation.south": {
+      "loop": true,
+      "bones": {
+        "bone": {
+          "rotation": [90, 180, 0]
+        }
+      }
+    },
+    "animation.better_containers.barrel.orientation.west": {
+      "loop": true,
+      "bones": {
+        "bone": {
+          "rotation": [90, -90, 0]
+        }
+      }
+    },
+    "animation.better_containers.barrel.orientation.east": {
+      "loop": true,
+      "bones": {
+        "bone": {
+          "rotation": [90, 90, 0]
+        }
+      }
+    },
+    "animation.better_containers.barrel.opening": {
+      "animation_length": 7200,
+      "loop": "hold_on_last_frame",
+      "bones": {
+        "bone": {
+          "rotation": [0, 0, 0]
+        }
+      },
+      "sound_effects": {
+        "0.0": {
+          "effect": "barrel_open"
+        }
+      }
+    },
+    "animation.better_containers.barrel.closing": {
+      "animation_length": 0.6,
+      "loop": "hold_on_last_frame",
+      "bones": {
+        "bone": {
+          "rotation": [0, 0, 0]
+        }
+      },
+      "sound_effects": {
+        "0.3": {
+          "effect": "barrel_close"
+        }
+      }
+    }
+  }
+}

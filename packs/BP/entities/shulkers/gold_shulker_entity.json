@@ -10,6 +10,8 @@
           "type": "enum",
           "default": "south",
           "values": [
+            "up",
+            "down",
             "north",
             "south",
             "west",
@@ -74,7 +76,7 @@
       "better_containers:closing": {
         "minecraft:behavior.timer_flag_1": {
           "cooldown_range": 0,
-          "duration_range": 0.59,
+          "duration_range": 0.9,
           "on_end": {
             "event": "better_containers:closed"
           }

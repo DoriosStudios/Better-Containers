@@ -7,16 +7,32 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/shulker/shulker"
+        "default": "textures/entity/shulker/emerald_ore_shulker"
       },
       "animations": {
-        "north": "animation.better_containers.tile_entity.north",
-        "south": "animation.better_containers.tile_entity.south",
-        "west": "animation.better_containers.tile_entity.west",
-        "east": "animation.better_containers.tile_entity.east"
+        "open": "animation.better_containers.shulker.opening",
+        "close": "animation.better_containers.shulker.closing",
+        "up": "animation.better_containers.shulker.orientation.up",
+        "down": "animation.better_containers.shulker.orientation.down",
+        "north": "animation.better_containers.shulker.orientation.north",
+        "south": "animation.better_containers.shulker.orientation.south",
+        "west": "animation.better_containers.shulker.orientation.west",
+        "east": "animation.better_containers.shulker.orientation.east",
+        "general_controller": "controller.animation.better_containers.shulker"
       },
       "scripts": {
+        "pre_animation": [
+          "v.is_opened = query.property('better_containers:is_opened');",
+          "v.timer = q.life_time + 0.9;"
+        ],
         "animate": [
+          "general_controller",
+          {
+            "up": "query.property('better_containers:rotation') == 'up'"
+          },
+          {
+            "down": "query.property('better_containers:rotation') == 'down'"
+          },
           {
             "north": "query.property('better_containers:rotation') == 'north'"
           },
@@ -36,7 +52,11 @@
       },
       "render_controllers": [
         "controller.render.default"
-      ]
+      ],
+      "sound_effects": {
+        "shulker_open": "mob.shulker.open",
+        "shulker_close": "mob.shulker.close"
+      }
     }
   }
 }

@@ -52,7 +52,7 @@
         "geometry": "geometry.better_containers.chest",
         "material_instances": {
           "*": {
-            "texture": "better_containers_vanilla_chest"
+            "texture": "better_containers_gold_ore_chest"
           }
         }
       },
@@ -88,7 +88,7 @@
         ]
       },
       "minecraft:destruction_particles": {
-        "texture": "better_containers_vanilla_chest"
+        "texture": "better_containers_gold_ore_chest"
       },
       "minecraft:light_dampening": 0,
       "minecraft:movable": {

@@ -7,16 +7,33 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/blocks/barrel_side"
+        "default": "textures/entity/barrel/emerald_ore_barrel",
+        "open": "textures/entity/barrel/emerald_ore_barrel_open"
       },
       "animations": {
-        "north": "animation.better_containers.tile_entity.north",
-        "south": "animation.better_containers.tile_entity.south",
-        "west": "animation.better_containers.tile_entity.west",
-        "east": "animation.better_containers.tile_entity.east"
+        "open": "animation.better_containers.barrel.opening",
+        "close": "animation.better_containers.barrel.closing",
+        "up": "animation.better_containers.barrel.orientation.up",
+        "down": "animation.better_containers.barrel.orientation.down",
+        "north": "animation.better_containers.barrel.orientation.north",
+        "south": "animation.better_containers.barrel.orientation.south",
+        "west": "animation.better_containers.barrel.orientation.west",
+        "east": "animation.better_containers.barrel.orientation.east",
+        "general_controller": "controller.animation.better_containers.barrel"
       },
       "scripts": {
+        "pre_animation": [
+          "v.is_opened = query.property('better_containers:is_opened');",
+          "v.timer = q.life_time + 0.6;"
+        ],
         "animate": [
+          "general_controller",
+          {
+            "up": "query.property('better_containers:rotation') == 'up'"
+          },
+          {
+            "down": "query.property('better_containers:rotation') == 'down'"
+          },
           {
             "north": "query.property('better_containers:rotation') == 'north'"
           },
@@ -35,8 +52,12 @@
         "default": "geometry.better_containers.barrel_entity"
       },
       "render_controllers": [
-        "controller.render.default"
-      ]
+        "controller.render.better_containers.barrel"
+      ],
+      "sound_effects": {
+        "barrel_open": "block.barrel.open",
+        "barrel_close": "block.barrel.close"
+      }
     }
   }
 }

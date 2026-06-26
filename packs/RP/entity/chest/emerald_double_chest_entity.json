@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/chest/normal_double"
+        "default": "textures/entity/chest/emerald_ore_double_chest"
       },
       "animations": {
         "open": "animation.better_containers.chest.opening",

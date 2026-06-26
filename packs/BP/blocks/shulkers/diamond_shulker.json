@@ -10,7 +10,7 @@
       "traits": {
         "minecraft:placement_direction": {
           "enabled_states": [
-            "minecraft:cardinal_direction"
+            "minecraft:facing_direction"
           ]
         }
       }
@@ -27,7 +27,7 @@
         "geometry": "geometry.better_containers.shulker",
         "material_instances": {
           "*": {
-            "texture": "better_containers_vanilla_shulker"
+            "texture": "better_containers_diamond_ore_shulker"
           }
         }
       },
@@ -63,7 +63,7 @@
         ]
       },
       "minecraft:destruction_particles": {
-        "texture": "better_containers_vanilla_shulker"
+        "texture": "better_containers_diamond_ore_shulker"
       },
       "minecraft:loot": "loot_tables/blocks/empty.json",
       "minecraft:light_dampening": 0,

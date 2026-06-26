@@ -10,7 +10,7 @@
       "traits": {
         "minecraft:placement_direction": {
           "enabled_states": [
-            "minecraft:cardinal_direction"
+            "minecraft:facing_direction"
           ]
         }
       }
@@ -24,10 +24,10 @@
         }
       },
       "minecraft:item_visual": {
-        "geometry": "geometry.better_containers.barrel",
+        "geometry": "geometry.better_containers.barrel_item",
         "material_instances": {
           "*": {
-            "texture": "better_containers_vanilla_barrel"
+            "texture": "better_containers_iron_ore_barrel"
           }
         }
       },
@@ -63,7 +63,7 @@
         ]
       },
       "minecraft:destruction_particles": {
-        "texture": "better_containers_vanilla_barrel"
+        "texture": "better_containers_iron_ore_barrel"
       },
       "minecraft:light_dampening": 0,
       "minecraft:movable": {

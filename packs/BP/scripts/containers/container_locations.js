@@ -51,7 +51,11 @@ export function locationsClose(a, b, epsilon = 0.01) {
 }
 
 export function getRotation(block) {
-  return block.permutation.getState?.("minecraft:cardinal_direction") ?? "south";
+  return (
+    block.permutation.getState?.("minecraft:facing_direction") ??
+    block.permutation.getState?.("minecraft:cardinal_direction") ??
+    "south"
+  );
 }
 
 export function getDoubleSideDirections(rotation) {

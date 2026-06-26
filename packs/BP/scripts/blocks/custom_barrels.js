@@ -21,6 +21,7 @@ import { getRotation, locationsClose } from "../containers/container_locations.j
 
 const REPAIR_SCAN_RADIUS = 8;
 const REPAIR_SCAN_BATCH_SIZE = 128;
+const BARREL_ENTITY_Y_OFFSET = 0.24375;
 const queuedRepairChecks = [];
 const queuedRepairKeys = new Set();
 const killedBarrelRestores = new Map();
@@ -43,7 +44,7 @@ function parseBarrelTag(type, tag) {
 function getCenteredBarrelEntityLocation(location) {
   return {
     x: location.x + 0.5,
-    y: location.y + 0.25,
+    y: location.y + BARREL_ENTITY_Y_OFFSET,
     z: location.z + 0.5
   };
 }
@@ -306,6 +307,9 @@ function ensureBarrelNameTags() {
       for (const entity of dimension.getEntities({ type: definition.entityId })) {
         try {
           setBarrelNameTag(entity, type);
+          const location = entity.getTags().map((tag) => parseBarrelTag(type, tag)).find(Boolean);
+          const block = location ? dimension.getBlock(location) : undefined;
+          if (block?.typeId === definition.blockId) setBarrelProperties(entity, type, getRotation(block));
           centerBarrelEntity(entity, type);
         } catch {}
       }

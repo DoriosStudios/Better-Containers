@@ -8,8 +8,10 @@
         "better_containers:rotation": {
           "client_sync": true,
           "type": "enum",
-          "default": "south",
+          "default": "up",
           "values": [
+            "up",
+            "down",
             "north",
             "south",
             "west",

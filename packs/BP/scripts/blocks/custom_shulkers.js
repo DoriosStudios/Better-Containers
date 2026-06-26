@@ -3,7 +3,9 @@ import {
   SHULKER_BLOCK_IDS,
   SHULKER_COMPONENT_ID,
   SHULKER_ENTITY_IDS,
+  SHULKER_TYPES,
   SHULKER_STRUCTURE_COUNTER_PROPERTY,
+  DIMENSION_IDS,
   getShulkerDefinition,
   getShulkerNameTag,
   getShulkerTypeFromBlockId,
@@ -24,6 +26,7 @@ import { getRotation, locationsClose } from "../containers/container_locations.j
 const pendingPlacementStructures = new Map();
 const killedShulkerRestores = new Map();
 const suppressedShulkerRestoreKeys = new Set();
+const SHULKER_ENTITY_Y_OFFSET = 0.2375;
 const SHULKER_STRUCTURE_STORAGE_TAG_PREFIX = "shulker_structure_";
 
 function getShulkerTag(type, location) {
@@ -43,7 +46,7 @@ function parseShulkerTag(type, tag) {
 function getCenteredShulkerEntityLocation(location) {
   return {
     x: location.x + 0.5,
-    y: location.y + 0.25,
+    y: location.y + SHULKER_ENTITY_Y_OFFSET,
     z: location.z + 0.5
   };
 }
@@ -551,6 +554,27 @@ function registerShulkerEntityRestoreEvents() {
   }
 }
 
+function ensureShulkerNameTags() {
+  for (const dimensionId of DIMENSION_IDS) {
+    let dimension;
+    try {
+      dimension = world.getDimension(dimensionId);
+    } catch {
+      continue;
+    }
+
+    for (const type of SHULKER_TYPES) {
+      const definition = getShulkerDefinition(type);
+      for (const entity of dimension.getEntities({ type: definition.entityId })) {
+        try {
+          setShulkerNameTag(entity, type);
+          centerShulkerEntity(entity, type);
+        } catch {}
+      }
+    }
+  }
+}
+
 system.beforeEvents.startup.subscribe((event) => {
   event.blockComponentRegistry.registerCustomComponent(SHULKER_COMPONENT_ID, {
     beforeOnPlayerPlace({ block, dimension, player, permutationToPlace }) {
@@ -583,3 +607,4 @@ world.afterEvents.blockExplode.subscribe(({ block, dimension, explodedBlockPermu
 });
 
 registerShulkerEntityRestoreEvents();
+system.runInterval(ensureShulkerNameTags, 100);

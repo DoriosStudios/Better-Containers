@@ -13,6 +13,66 @@
     },
     "better_containers_vanilla_shulker": {
       "textures": "textures/entity/shulker/shulker"
+    },
+    "better_containers_iron_ore_chest": {
+      "textures": "textures/entity/chest/iron_ore_chest"
+    },
+    "better_containers_iron_ore_double_chest": {
+      "textures": "textures/entity/chest/iron_ore_double_chest"
+    },
+    "better_containers_iron_ore_barrel": {
+      "textures": "textures/entity/barrel/iron_ore_barrel"
+    },
+    "better_containers_iron_ore_shulker": {
+      "textures": "textures/entity/shulker/iron_ore_shulker"
+    },
+    "better_containers_gold_ore_chest": {
+      "textures": "textures/entity/chest/gold_ore_chest"
+    },
+    "better_containers_gold_ore_double_chest": {
+      "textures": "textures/entity/chest/gold_ore_double_chest"
+    },
+    "better_containers_gold_ore_barrel": {
+      "textures": "textures/entity/barrel/gold_ore_barrel"
+    },
+    "better_containers_gold_ore_shulker": {
+      "textures": "textures/entity/shulker/gold_ore_shulker"
+    },
+    "better_containers_emerald_ore_chest": {
+      "textures": "textures/entity/chest/emerald_ore_chest"
+    },
+    "better_containers_emerald_ore_double_chest": {
+      "textures": "textures/entity/chest/emerald_ore_double_chest"
+    },
+    "better_containers_emerald_ore_barrel": {
+      "textures": "textures/entity/barrel/emerald_ore_barrel"
+    },
+    "better_containers_emerald_ore_shulker": {
+      "textures": "textures/entity/shulker/emerald_ore_shulker"
+    },
+    "better_containers_diamond_ore_chest": {
+      "textures": "textures/entity/chest/diamond_ore_chest"
+    },
+    "better_containers_diamond_ore_double_chest": {
+      "textures": "textures/entity/chest/diamond_ore_double_chest"
+    },
+    "better_containers_diamond_ore_barrel": {
+      "textures": "textures/entity/barrel/diamond_ore_barrel"
+    },
+    "better_containers_diamond_ore_shulker": {
+      "textures": "textures/entity/shulker/diamond_ore_shulker"
+    },
+    "better_containers_netherite_ore_chest": {
+      "textures": "textures/entity/chest/netherite_ore_chest"
+    },
+    "better_containers_netherite_ore_double_chest": {
+      "textures": "textures/entity/chest/netherite_ore_double_chest"
+    },
+    "better_containers_netherite_ore_barrel": {
+      "textures": "textures/entity/barrel/netherite_ore_barrel"
+    },
+    "better_containers_netherite_ore_shulker": {
+      "textures": "textures/entity/shulker/netherite_ore_shulker"
     }
   }
 }
