@@ -26,7 +26,7 @@ import { getRotation, locationsClose } from "../containers/container_locations.j
 const pendingPlacementStructures = new Map();
 const killedShulkerRestores = new Map();
 const suppressedShulkerRestoreKeys = new Set();
-const SHULKER_ENTITY_Y_OFFSET = 0.2375;
+const SHULKER_ENTITY_Y_OFFSET = 0.25;
 const SHULKER_STRUCTURE_STORAGE_TAG_PREFIX = "shulker_structure_";
 
 function getShulkerTag(type, location) {
