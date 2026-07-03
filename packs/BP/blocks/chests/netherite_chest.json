@@ -49,7 +49,7 @@
         }
       },
       "minecraft:item_visual": {
-        "geometry": "geometry.better_containers.chest",
+        "geometry": "geometry.better_containers.chest_item",
         "material_instances": {
           "*": {
             "texture": "better_containers_netherite_ore_chest"

@@ -32,6 +32,38 @@
           "rotation": [0, 90, 0]
         }
       }
+    },
+    "animation.better_containers.tile_entity.double.north": {
+      "loop": true,
+      "bones": {
+        "bone": {
+          "rotation": [0, -90, 0]
+        }
+      }
+    },
+    "animation.better_containers.tile_entity.double.south": {
+      "loop": true,
+      "bones": {
+        "bone": {
+          "rotation": [0, 90, 0]
+        }
+      }
+    },
+    "animation.better_containers.tile_entity.double.west": {
+      "loop": true,
+      "bones": {
+        "bone": {
+          "rotation": [0, 180, 0]
+        }
+      }
+    },
+    "animation.better_containers.tile_entity.double.east": {
+      "loop": true,
+      "bones": {
+        "bone": {
+          "rotation": [0, 0, 0]
+        }
+      }
     }
   }
 }

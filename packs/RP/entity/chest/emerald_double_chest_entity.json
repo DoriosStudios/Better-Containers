@@ -10,12 +10,12 @@
         "default": "textures/entity/chest/emerald_ore_double_chest"
       },
       "animations": {
-        "open": "animation.better_containers.chest.opening",
-        "close": "animation.better_containers.chest.closing",
-        "north": "animation.better_containers.tile_entity.north",
-        "south": "animation.better_containers.tile_entity.south",
-        "west": "animation.better_containers.tile_entity.west",
-        "east": "animation.better_containers.tile_entity.east",
+        "open": "animation.better_containers.double_chest.opening",
+        "close": "animation.better_containers.double_chest.closing",
+        "north": "animation.better_containers.tile_entity.double.north",
+        "south": "animation.better_containers.tile_entity.double.south",
+        "west": "animation.better_containers.tile_entity.double.west",
+        "east": "animation.better_containers.tile_entity.double.east",
         "general_controller": "controller.animation.better_containers.chest"
       },
       "scripts": {
