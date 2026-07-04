@@ -1,4 +1,4 @@
-import { EquipmentSlot, GameMode, StructureSaveMode, system, world } from "@minecraft/server";
+import { EquipmentSlot, GameMode, PlayerInventoryType, StructureSaveMode, system, world } from "@minecraft/server";
 import {
   SHULKER_BLOCK_IDS,
   SHULKER_COMPONENT_ID,
@@ -25,9 +25,12 @@ import { getRotation, locationsClose } from "../containers/container_locations.j
 
 const pendingPlacementStructures = new Map();
 const killedShulkerRestores = new Map();
+const recentlyMovedShulkerItems = new Map();
 const suppressedShulkerRestoreKeys = new Set();
 const SHULKER_ENTITY_Y_OFFSET = 0.25;
 const SHULKER_STRUCTURE_STORAGE_TAG_PREFIX = "shulker_structure_";
+const VANILLA_SHULKER_BOX_PATTERN = /^minecraft:(?:[a-z_]+_)?shulker_box$/;
+const RECENTLY_MOVED_SHULKER_TTL = 40;
 const SHULKER_FACE_DIRECTIONS = {
   down: "up",
   east: "west",
@@ -439,6 +442,135 @@ function hasStoredItems(items) {
   return items.some(Boolean);
 }
 
+function isShulkerItem(item) {
+  const typeId = item?.typeId;
+  return SHULKER_BLOCK_IDS.has(typeId) || VANILLA_SHULKER_BOX_PATTERN.test(typeId ?? "");
+}
+
+function getPlayerInventoryContainer(player) {
+  try {
+    return player.getComponent("inventory")?.container;
+  } catch {
+    return undefined;
+  }
+}
+
+function getPlayerInventorySlot(inventoryType, slot) {
+  if (inventoryType === PlayerInventoryType.Hotbar) return slot;
+  if (inventoryType === PlayerInventoryType.Inventory) return slot + 9;
+  return slot;
+}
+
+function pruneRecentlyMovedShulkerItems() {
+  const now = system.currentTick;
+  for (const [playerId, records] of recentlyMovedShulkerItems) {
+    const activeRecords = records.filter((record) => now - record.tick <= RECENTLY_MOVED_SHULKER_TTL);
+    if (activeRecords.length > 0) recentlyMovedShulkerItems.set(playerId, activeRecords);
+    else recentlyMovedShulkerItems.delete(playerId);
+  }
+}
+
+function rememberMovedShulkerItem(player, item, inventoryType, slot) {
+  if (!player?.id || !isShulkerItem(item)) return;
+
+  pruneRecentlyMovedShulkerItems();
+
+  const records = recentlyMovedShulkerItems.get(player.id) ?? [];
+  records.push({
+    item: item?.clone?.() ?? item,
+    slot: getPlayerInventorySlot(inventoryType, slot),
+    tick: system.currentTick
+  });
+  recentlyMovedShulkerItems.set(player.id, records.slice(-8));
+}
+
+function takeRecentMovedShulkerRecord(player, item) {
+  if (!player?.id || !isShulkerItem(item)) return undefined;
+
+  pruneRecentlyMovedShulkerItems();
+
+  const records = recentlyMovedShulkerItems.get(player.id);
+  if (!records) return undefined;
+
+  for (let index = records.length - 1; index >= 0; index--) {
+    const record = records[index];
+    if (record.item?.typeId !== item.typeId) continue;
+
+    records.splice(index, 1);
+    if (records.length > 0) recentlyMovedShulkerItems.set(player.id, records);
+    else recentlyMovedShulkerItems.delete(player.id);
+    return record;
+  }
+
+  return undefined;
+}
+
+function findNearbyPlayers(entity, maxDistance = 8) {
+  try {
+    return entity.dimension.getPlayers({
+      location: entity.location,
+      maxDistance
+    });
+  } catch {
+    return [];
+  }
+}
+
+function returnItemToPlayer(player, item, preferredSlot) {
+  const container = getPlayerInventoryContainer(player);
+  if (!container) return false;
+
+  const itemToReturn = item?.clone?.() ?? item;
+
+  if (Number.isInteger(preferredSlot) && preferredSlot >= 0 && preferredSlot < container.size) {
+    try {
+      if (!container.getItem(preferredSlot)) {
+        container.setItem(preferredSlot, itemToReturn);
+        return true;
+      }
+    } catch {}
+  }
+
+  try {
+    return !container.addItem(itemToReturn);
+  } catch {
+    return false;
+  }
+}
+
+function returnNestedShulkerItem(entity, item, players = findNearbyPlayers(entity)) {
+  for (const player of players) {
+    const record = takeRecentMovedShulkerRecord(player, item);
+    if (record && returnItemToPlayer(player, item, record.slot)) return true;
+  }
+
+  for (const player of players) {
+    if (returnItemToPlayer(player, item)) return true;
+  }
+
+  return false;
+}
+
+function rejectNestedShulkerItems(entity, players) {
+  try {
+    const container = entity.getComponent("inventory")?.container;
+    if (!container) return;
+
+    for (let slot = 0; slot < container.size; slot++) {
+      const item = container.getItem(slot);
+      if (!isShulkerItem(item)) continue;
+
+      container.setItem(slot, undefined);
+
+      if (!returnNestedShulkerItem(entity, item, players)) {
+        try {
+          container.setItem(slot, item);
+        } catch {}
+      }
+    }
+  } catch {}
+}
+
 function handleShulkerBreak(block, dimension, brokenBlockPermutation, options = {}) {
   const { dropItem = true, player } = options;
   const brokenTypeId = brokenBlockPermutation?.type?.id ?? brokenBlockPermutation?.typeId ?? block.typeId;
@@ -448,6 +580,8 @@ function handleShulkerBreak(block, dimension, brokenBlockPermutation, options = 
   if (!type) return;
 
   const entity = findShulkerEntityAtBlock(dimension, type, block.location);
+  if (entity) rejectNestedShulkerItems(entity, player ? [player] : undefined);
+
   const items = entity ? snapshotInventory(entity) : [];
   const rotation = entity?.getProperty?.("better_containers:rotation") ?? getRotation(block);
   const hasItems = hasStoredItems(items);
@@ -503,12 +637,15 @@ function getKilledShulkerRecord(entity) {
   const location = tags.map((tag) => parseShulkerTag(type, tag)).find(Boolean);
   if (!location) return undefined;
 
+  rejectNestedShulkerItems(entity);
+  const inventory = snapshotInventory(entity);
+
   return {
     key: getShulkerTag(type, location),
     type,
     dimensionId: getRuntimeDimensionId(entity.dimension),
     rotation: entity.getProperty?.("better_containers:rotation") ?? "south",
-    inventory: snapshotInventory(entity),
+    inventory,
     structureKey: undefined,
     location
   };
@@ -613,6 +750,24 @@ function ensureShulkerNameTags() {
   }
 }
 
+function rejectNestedShulkersFromInventories() {
+  for (const dimensionId of DIMENSION_IDS) {
+    let dimension;
+    try {
+      dimension = world.getDimension(dimensionId);
+    } catch {
+      continue;
+    }
+
+    for (const type of SHULKER_TYPES) {
+      const definition = getShulkerDefinition(type);
+      for (const entity of dimension.getEntities({ type: definition.entityId })) {
+        rejectNestedShulkerItems(entity);
+      }
+    }
+  }
+}
+
 system.beforeEvents.startup.subscribe((event) => {
   event.blockComponentRegistry.registerCustomComponent(SHULKER_COMPONENT_ID, {
     beforeOnPlayerPlace(placeEvent) {
@@ -641,9 +796,15 @@ world.afterEvents.playerInteractWithEntity.subscribe(({ target }) => {
   target.triggerEvent("better_containers:open_close");
 });
 
+world.afterEvents.playerInventoryItemChange.subscribe(({ beforeItemStack, inventoryType, itemStack, player, slot }) => {
+  if (!isShulkerItem(beforeItemStack) || itemStack?.typeId === beforeItemStack.typeId) return;
+  rememberMovedShulkerItem(player, beforeItemStack, inventoryType, slot);
+});
+
 world.afterEvents.blockExplode.subscribe(({ block, dimension, explodedBlockPermutation }) => {
   handleShulkerBreak(block, dimension, explodedBlockPermutation);
 });
 
 registerShulkerEntityRestoreEvents();
+system.runInterval(rejectNestedShulkersFromInventories, 5);
 system.runInterval(ensureShulkerNameTags, 100);
