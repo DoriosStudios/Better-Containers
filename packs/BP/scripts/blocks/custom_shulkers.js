@@ -28,6 +28,14 @@ const killedShulkerRestores = new Map();
 const suppressedShulkerRestoreKeys = new Set();
 const SHULKER_ENTITY_Y_OFFSET = 0.25;
 const SHULKER_STRUCTURE_STORAGE_TAG_PREFIX = "shulker_structure_";
+const SHULKER_FACE_DIRECTIONS = {
+  down: "up",
+  east: "west",
+  north: "south",
+  south: "north",
+  up: "down",
+  west: "east"
+};
 
 function getShulkerTag(type, location) {
   return `shulker_${type}_at_${location.x}_${location.y}_${location.z}`;
@@ -307,6 +315,20 @@ function rememberPlacementStructure(block, dimension, player, permutationToPlace
   }, 20);
 }
 
+function getShulkerFaceDirection(face) {
+  const direction = String(face ?? "").toLowerCase();
+  return SHULKER_FACE_DIRECTIONS[direction];
+}
+
+function orientShulkerPlacementToFace(event) {
+  const direction = getShulkerFaceDirection(event.face);
+  if (!direction) return;
+
+  try {
+    event.permutationToPlace = event.permutationToPlace.withState("minecraft:facing_direction", direction);
+  } catch {}
+}
+
 function takePlacementStructureKey(block, dimension, type) {
   const key = getPlacementKey(dimension, block.location);
   const record = pendingPlacementStructures.get(key);
@@ -577,8 +599,9 @@ function ensureShulkerNameTags() {
 
 system.beforeEvents.startup.subscribe((event) => {
   event.blockComponentRegistry.registerCustomComponent(SHULKER_COMPONENT_ID, {
-    beforeOnPlayerPlace({ block, dimension, player, permutationToPlace }) {
-      rememberPlacementStructure(block, dimension, player, permutationToPlace);
+    beforeOnPlayerPlace(placeEvent) {
+      orientShulkerPlacementToFace(placeEvent);
+      rememberPlacementStructure(placeEvent.block, placeEvent.dimension, placeEvent.player, placeEvent.permutationToPlace);
     },
     onPlace({ block, dimension }) {
       handleShulkerPlace(block, dimension);

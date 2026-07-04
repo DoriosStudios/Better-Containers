@@ -7,10 +7,10 @@
         "texture_width": 64,
         "texture_height": 64,
         "visible_bounds_width": 2,
-        "visible_bounds_height": 2.5,
+        "visible_bounds_height": 3.5,
         "visible_bounds_offset": [
           0,
-          0.75,
+          1.25,
           0
         ]
       },
@@ -1026,12 +1026,12 @@
                 },
                 "down": {
                   "uv": [
-                    0,
-                    32
+                    16,
+                    0
                   ],
                   "uv_size": [
                     16,
-                    -1
+                    1
                   ]
                 }
               }
@@ -1100,12 +1100,12 @@
                 },
                 "down": {
                   "uv": [
-                    0,
-                    32
+                    32,
+                    15
                   ],
                   "uv_size": [
-                    16,
-                    -1
+                    -16,
+                    1
                   ]
                 }
               }
@@ -1164,25 +1164,23 @@
                 },
                 "up": {
                   "uv": [
-                    1,
-                    28
-                  ],
-                  "uv_size": [
-                    14,
+                    16,
                     1
                   ],
-                  "uv_rotation": 90
+                  "uv_size": [
+                    1,
+                    14
+                  ]
                 },
                 "down": {
                   "uv": [
-                    15,
-                    31
-                  ],
-                  "uv_size": [
-                    -14,
+                    16,
                     1
                   ],
-                  "uv_rotation": 90
+                  "uv_size": [
+                    1,
+                    14
+                  ]
                 }
               }
             },
@@ -1240,25 +1238,23 @@
                 },
                 "up": {
                   "uv": [
-                    1,
-                    28
+                    31,
+                    15
                   ],
                   "uv_size": [
-                    14,
-                    1
-                  ],
-                  "uv_rotation": 90
+                    1,
+                    -14
+                  ]
                 },
                 "down": {
                   "uv": [
-                    15,
-                    31
+                    31,
+                    15
                   ],
                   "uv_size": [
-                    -14,
-                    1
-                  ],
-                  "uv_rotation": 90
+                    1,
+                    -14
+                  ]
                 }
               }
             },
