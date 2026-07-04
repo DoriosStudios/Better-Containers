@@ -16,7 +16,7 @@
       }
     },
     "components": {
-      "minecraft:geometry": "geometry.better_containers.shulker",
+      "minecraft:geometry": "geometry.better_containers.shulker_breaking",
       "minecraft:material_instances": {
         "*": {
           "texture": "better_containers_empty",

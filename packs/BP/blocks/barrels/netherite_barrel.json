@@ -16,7 +16,7 @@
       }
     },
     "components": {
-      "minecraft:geometry": "geometry.better_containers.barrel",
+      "minecraft:geometry": "geometry.better_containers.barrel_breaking",
       "minecraft:material_instances": {
         "*": {
           "texture": "better_containers_empty",

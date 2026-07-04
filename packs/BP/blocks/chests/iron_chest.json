@@ -41,7 +41,7 @@
       }
     ],
     "components": {
-      "minecraft:geometry": "geometry.better_containers.chest",
+      "minecraft:geometry": "geometry.better_containers.chest_breaking",
       "minecraft:material_instances": {
         "*": {
           "texture": "better_containers_empty",

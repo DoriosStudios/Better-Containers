@@ -1,4 +1,4 @@
-import { EquipmentSlot, StructureSaveMode, system, world } from "@minecraft/server";
+import { EquipmentSlot, GameMode, StructureSaveMode, system, world } from "@minecraft/server";
 import {
   SHULKER_BLOCK_IDS,
   SHULKER_COMPONENT_ID,
@@ -427,8 +427,20 @@ function removeEmptyVanillaDrop(dimension, location, blockItemId) {
   }
 }
 
+function isCreativePlayer(player) {
+  try {
+    return player?.getGameMode?.() === GameMode.Creative;
+  } catch {
+    return false;
+  }
+}
+
+function hasStoredItems(items) {
+  return items.some(Boolean);
+}
+
 function handleShulkerBreak(block, dimension, brokenBlockPermutation, options = {}) {
-  const { dropItem = true } = options;
+  const { dropItem = true, player } = options;
   const brokenTypeId = brokenBlockPermutation?.type?.id ?? brokenBlockPermutation?.typeId ?? block.typeId;
   if (!SHULKER_BLOCK_IDS.has(brokenTypeId)) return;
 
@@ -438,13 +450,17 @@ function handleShulkerBreak(block, dimension, brokenBlockPermutation, options = 
   const entity = findShulkerEntityAtBlock(dimension, type, block.location);
   const items = entity ? snapshotInventory(entity) : [];
   const rotation = entity?.getProperty?.("better_containers:rotation") ?? getRotation(block);
-  const structureKey = dropItem && entity ? saveShulkerEntityAsStructure(entity, type, rotation, block.location) : undefined;
+  const hasItems = hasStoredItems(items);
+  const shouldDropItem = dropItem && (!isCreativePlayer(player) || hasItems);
+  const structureKey = shouldDropItem && hasItems && entity
+    ? saveShulkerEntityAsStructure(entity, type, rotation, block.location)
+    : undefined;
 
   if (entity) {
     removeShulkerEntity(entity);
   }
 
-  if (!dropItem) return;
+  if (!shouldDropItem) return;
 
   const item = createShulkerItem(type, {
     structureKey,
