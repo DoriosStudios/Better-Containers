@@ -31,13 +31,10 @@ import {
   splitDoubleChestInventory,
   transferInventoryAtOffset
 } from "./container_inventory.js";
+import { forgetContainerOpenState } from "./container_open_state.js";
 
 const killedChestRestores = new Map();
 const suppressedChestRestoreKeys = new Set();
-
-export function setChestProperties(entity, type) {
-  entity.setProperty?.("better_containers:chest_type", type);
-}
 
 export function setChestNameTag(entity, type, isDouble) {
   const expected = isDouble ? getDoubleChestNameTag(type) : getSingleChestNameTag(type);
@@ -162,7 +159,6 @@ function repairSingleChestEntityTagFromBlock(entity, type) {
     if (block?.typeId !== definition.blockId) return false;
 
     entity.setProperty?.("better_containers:rotation", getRotation(block));
-    setChestProperties(entity, type);
     setChestNameTag(entity, type, false);
     setSingleChestLocationTag(entity, type, location);
     centerSingleChestEntity(entity, type);
@@ -187,7 +183,6 @@ function repairDoubleChestEntityTagFromBlocks(entity, type) {
     if (getRotation(blockB) !== rotation) return false;
 
     entity.setProperty?.("better_containers:rotation", rotation);
-    setChestProperties(entity, type);
     setChestNameTag(entity, type, true);
     setDoubleChestLocationTags(entity, type, locationA, locationB);
     centerDoubleChestEntity(entity, type);
@@ -218,10 +213,8 @@ function runNextTick(callback) {
 
 function finalizeSingleChestEntity(entity, type, location, rotation) {
   entity.setProperty?.("better_containers:rotation", rotation);
-  setChestProperties(entity, type);
   setChestNameTag(entity, type, false);
   setSingleChestLocationTag(entity, type, location);
-  entity.triggerEvent("better_containers:open_close");
   centerSingleChestEntity(entity, type);
   runNextTick(() => {
     centerSingleChestEntity(entity, type);
@@ -230,10 +223,8 @@ function finalizeSingleChestEntity(entity, type, location, rotation) {
 
 function finalizeDoubleChestEntity(entity, type, locationA, locationB, rotation) {
   entity.setProperty?.("better_containers:rotation", rotation);
-  setChestProperties(entity, type);
   setChestNameTag(entity, type, true);
   setDoubleChestLocationTags(entity, type, locationA, locationB);
-  entity.triggerEvent("better_containers:open_close");
   centerDoubleChestEntity(entity, type);
   runNextTick(() => {
     centerDoubleChestEntity(entity, type);
@@ -266,6 +257,7 @@ function suppressChestRestoreForEntity(entity) {
 
 export function removeEntity(entity) {
   try {
+    forgetContainerOpenState(entity);
     suppressChestRestoreForEntity(entity);
     entity.remove();
   } catch {}

@@ -6,31 +6,54 @@
       "loop": "hold_on_last_frame",
       "bones": {
         "bone": {
-          "rotation": [0, 0, 0]
+          "rotation": [
+            0,
+            0,
+            0
+          ]
         },
         "upper_half": {
           "rotation": {
-            "0.0": {
-              "post": [0, 0, 0],
-              "lerp_mode": "catmullrom"
-            },
-            "0.3": [-80, 0, 0],
-            "0.6": {
-              "pre": [-90, 0, 0],
-              "post": [-90, 0, 0],
-              "lerp_mode": "catmullrom"
-            },
             "7200": {
-              "pre": [-90, 0, 0],
-              "post": [-90, 0, 0],
+              "pre": [
+                -90,
+                0,
+                0
+              ],
+              "post": [
+                -90,
+                0,
+                0
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "0.0": {
+              "post": [
+                0,
+                0,
+                0
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "0.3": [
+              -80,
+              0,
+              0
+            ],
+            "0.6": {
+              "pre": [
+                -90,
+                0,
+                0
+              ],
+              "post": [
+                -90,
+                0,
+                0
+              ],
               "lerp_mode": "catmullrom"
             }
           }
-        }
-      },
-      "sound_effects": {
-        "0.0": {
-          "effect": "chest_open"
         }
       }
     },
@@ -39,25 +62,36 @@
       "loop": "hold_on_last_frame",
       "bones": {
         "bone": {
-          "rotation": [0, 0, 0]
+          "rotation": [
+            0,
+            0,
+            0
+          ]
         },
         "upper_half": {
           "rotation": {
             "0.0": {
-              "post": [-90, 0, 0],
+              "post": [
+                -90,
+                0,
+                0
+              ],
               "lerp_mode": "catmullrom"
             },
             "0.3": {
-              "post": [-80, 0, 0],
+              "post": [
+                -80,
+                0,
+                0
+              ],
               "lerp_mode": "catmullrom"
             },
-            "0.6": [0, 0, 0]
+            "0.6": [
+              0,
+              0,
+              0
+            ]
           }
-        }
-      },
-      "sound_effects": {
-        "0.3": {
-          "effect": "chest_close"
         }
       }
     },
@@ -66,31 +100,54 @@
       "loop": "hold_on_last_frame",
       "bones": {
         "bone": {
-          "rotation": [0, 0, 0]
+          "rotation": [
+            0,
+            0,
+            0
+          ]
         },
         "upper_half": {
           "rotation": {
-            "0.0": {
-              "post": [0, 0, 0],
-              "lerp_mode": "catmullrom"
-            },
-            "0.3": [0, 0, 80],
-            "0.6": {
-              "pre": [0, 0, 90],
-              "post": [0, 0, 90],
-              "lerp_mode": "catmullrom"
-            },
             "7200": {
-              "pre": [0, 0, 90],
-              "post": [0, 0, 90],
+              "pre": [
+                0,
+                0,
+                90
+              ],
+              "post": [
+                0,
+                0,
+                90
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "0.0": {
+              "post": [
+                0,
+                0,
+                0
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "0.3": [
+              0,
+              0,
+              80
+            ],
+            "0.6": {
+              "pre": [
+                0,
+                0,
+                90
+              ],
+              "post": [
+                0,
+                0,
+                90
+              ],
               "lerp_mode": "catmullrom"
             }
           }
-        }
-      },
-      "sound_effects": {
-        "0.0": {
-          "effect": "chest_open"
         }
       }
     },
@@ -99,25 +156,36 @@
       "loop": "hold_on_last_frame",
       "bones": {
         "bone": {
-          "rotation": [0, 0, 0]
+          "rotation": [
+            0,
+            0,
+            0
+          ]
         },
         "upper_half": {
           "rotation": {
             "0.0": {
-              "post": [0, 0, 90],
+              "post": [
+                0,
+                0,
+                90
+              ],
               "lerp_mode": "catmullrom"
             },
             "0.3": {
-              "post": [0, 0, 80],
+              "post": [
+                0,
+                0,
+                80
+              ],
               "lerp_mode": "catmullrom"
             },
-            "0.6": [0, 0, 0]
+            "0.6": [
+              0,
+              0,
+              0
+            ]
           }
-        }
-      },
-      "sound_effects": {
-        "0.3": {
-          "effect": "chest_close"
         }
       }
     }

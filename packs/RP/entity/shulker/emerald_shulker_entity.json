@@ -22,8 +22,7 @@
       },
       "scripts": {
         "pre_animation": [
-          "v.is_opened = query.property('better_containers:is_opened');",
-          "v.timer = q.life_time + 0.9;"
+          "v.is_opened = query.property('better_containers:is_opened');"
         ],
         "animate": [
           "general_controller",
@@ -52,11 +51,7 @@
       },
       "render_controllers": [
         "controller.render.default"
-      ],
-      "sound_effects": {
-        "shulker_open": "mob.shulker.open",
-        "shulker_close": "mob.shulker.close"
-      }
+      ]
     }
   }
 }

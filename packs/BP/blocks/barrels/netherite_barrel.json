@@ -35,9 +35,7 @@
       "minecraft:destructible_by_mining": {
         "seconds_to_destroy": 2
       },
-      "minecraft:destructible_by_explosion": {
-        "explosion_resistance": 2
-      },
+      "minecraft:destructible_by_explosion": false,
       "minecraft:collision_box": {
         "origin": [
           -8,

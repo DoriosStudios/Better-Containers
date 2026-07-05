@@ -20,6 +20,12 @@ import {
   snapshotInventory
 } from "../containers/container_inventory.js";
 import { getRotation, locationsClose } from "../containers/container_locations.js";
+import {
+  forgetContainerOpenState,
+  handleContainerClosed,
+  handleContainerOpened
+} from "../containers/container_open_state.js";
+import { playContainerSound } from "../containers/container_sounds.js";
 
 const pendingPlacementStructures = new Map();
 const killedShulkerRestores = new Map();
@@ -31,6 +37,8 @@ const SHULKER_STRUCTURE_STORAGE_TAG_PREFIX = "shulker_structure_";
 const VANILLA_SHULKER_BOX_PATTERN = /^minecraft:(?:[a-z_]+_)?shulker_box$/;
 const RECENTLY_MOVED_SHULKER_TTL = 40;
 const OPENED_SHULKER_MAX_DISTANCE = 8;
+const SHULKER_OPEN_SOUND = "mob.shulker.open";
+const SHULKER_CLOSE_SOUND = "mob.shulker.close";
 const SHULKER_FACE_DIRECTIONS = {
   down: "up",
   east: "west",
@@ -66,8 +74,7 @@ function getPlacementKey(dimension, location) {
   return `${dimension.id}:${location.x}:${location.y}:${location.z}`;
 }
 
-function setShulkerProperties(entity, type, rotation) {
-  entity.setProperty?.("better_containers:shulker_type", type);
+function setShulkerRotation(entity, rotation) {
   entity.setProperty?.("better_containers:rotation", rotation);
 }
 
@@ -128,7 +135,7 @@ function repairShulkerEntityTagFromBlock(entity, type) {
     const block = entity.dimension.getBlock(location);
     if (block?.typeId !== definition.blockId) return false;
 
-    setShulkerProperties(entity, type, getRotation(block));
+    setShulkerRotation(entity, getRotation(block));
     setShulkerLocationTag(entity, type, location);
     moveEntityToLocation(entity, getCenteredShulkerEntityLocation(location));
     return true;
@@ -267,7 +274,7 @@ function saveShulkerEntityAsStructure(entity, type, rotation, sourceLocation) {
   try {
     removeShulkerTags(entity);
     entity.addTag(getShulkerStructureStorageTag(structureKey));
-    setShulkerProperties(entity, type, rotation);
+    setShulkerRotation(entity, rotation);
     setShulkerNameTag(entity, type);
     moveEntityToLocation(entity, getCenteredShulkerEntityLocation(storageBlockLocation));
 
@@ -327,11 +334,10 @@ function placeShulkerEntityStructure(dimension, type, location, rotation, struct
   const entity = findPlacedShulkerEntity(dimension, type, location, beforeIds);
   if (!entity) return undefined;
 
-  setShulkerProperties(entity, type, rotation);
+  setShulkerRotation(entity, rotation);
   setShulkerNameTag(entity, type);
   setShulkerLocationTag(entity, type, location);
   moveEntityToLocation(entity, getCenteredShulkerEntityLocation(location));
-  entity.triggerEvent("better_containers:open_close");
   deleteShulkerStructure(structureKey);
   return entity;
 }
@@ -412,6 +418,7 @@ function suppressShulkerRestoreForEntity(entity) {
 
 function removeShulkerEntity(entity) {
   try {
+    forgetContainerOpenState(entity);
     suppressShulkerRestoreForEntity(entity);
     entity.remove();
   } catch {}
@@ -430,7 +437,7 @@ function createShulkerEntity(block, dimension, type, rotation, structureKey) {
   }
 
   if (existing) {
-    setShulkerProperties(existing, type, rotation);
+    setShulkerRotation(existing, rotation);
     setShulkerNameTag(existing, type);
     centerShulkerEntity(existing, type);
     return;
@@ -439,10 +446,9 @@ function createShulkerEntity(block, dimension, type, rotation, structureKey) {
   const entity = dimension.spawnEntity(definition.entityId, getCenteredShulkerEntityLocation(location));
   if (!entity) return;
 
-  setShulkerProperties(entity, type, rotation);
+  setShulkerRotation(entity, rotation);
   setShulkerNameTag(entity, type);
   setShulkerLocationTag(entity, type, location);
-  entity.triggerEvent("better_containers:open_close");
 }
 
 function handleShulkerPlace(block, dimension) {
@@ -622,6 +628,19 @@ function rememberOpenedShulkerEntity(player, entity) {
   openedShulkerEntitiesByPlayer.set(player.id, entity);
 }
 
+function forgetOpenedShulkerEntity(player, entity) {
+  if (!player?.id) return;
+
+  const openedEntity = openedShulkerEntitiesByPlayer.get(player.id);
+  if (!openedEntity) return;
+
+  try {
+    if (entity && openedEntity.id !== entity.id) return;
+  } catch {}
+
+  openedShulkerEntitiesByPlayer.delete(player.id);
+}
+
 function getOpenedShulkerEntity(player) {
   const entity = player?.id ? openedShulkerEntitiesByPlayer.get(player.id) : undefined;
   if (!entity) return undefined;
@@ -767,10 +786,9 @@ function recreateKilledShulker(record) {
   const entity = dimension.spawnEntity(definition.entityId, getCenteredShulkerEntityLocation(record.location));
   if (!entity) return false;
 
-  setShulkerProperties(entity, record.type, record.rotation);
+  setShulkerRotation(entity, record.rotation);
   setShulkerNameTag(entity, record.type);
   setShulkerLocationTag(entity, record.type, record.location);
-  entity.triggerEvent("better_containers:open_close");
   restoreInventory(entity, record.inventory);
   return true;
 }
@@ -826,16 +844,28 @@ system.beforeEvents.startup.subscribe((event) => {
   });
 });
 
-world.afterEvents.entityContainerOpened.subscribe(({ entity, openSource }) => {
+world.afterEvents.entityContainerOpened.subscribe((event) => {
+  const { entity } = event;
   if (!entity || !SHULKER_ENTITY_IDS.has(entity.typeId)) return;
 
-  const player = openSource?.entity?.typeId === "minecraft:player" ? openSource.entity : undefined;
+  const { player } = handleContainerOpened(event, entity, (openedEntity) => {
+    openedEntity.triggerEvent("better_containers:open");
+    playContainerSound(openedEntity, SHULKER_OPEN_SOUND);
+  });
   if (player) rememberOpenedShulkerEntity(player, entity);
   normalizeShulkerEntity(entity);
   rejectNestedShulkerItems(entity, player ? [player] : undefined);
+});
 
-  entity.triggerEvent("better_containers:open");
-  entity.triggerEvent("better_containers:open_close");
+world.afterEvents.entityContainerClosed?.subscribe((event) => {
+  const { entity } = event;
+  if (!entity || !SHULKER_ENTITY_IDS.has(entity.typeId)) return;
+
+  const { player } = handleContainerClosed(event, entity, (closedEntity) => {
+    closedEntity.triggerEvent("better_containers:close");
+    playContainerSound(closedEntity, SHULKER_CLOSE_SOUND);
+  });
+  forgetOpenedShulkerEntity(player, entity);
 });
 
 world.afterEvents.playerInventoryItemChange.subscribe(({ beforeItemStack, itemStack, player, slot }) => {

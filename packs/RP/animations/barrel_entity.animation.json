@@ -5,7 +5,11 @@
       "loop": true,
       "bones": {
         "bone": {
-          "rotation": [180, 0, 0]
+          "rotation": [
+            180,
+            0,
+            0
+          ]
         }
       }
     },
@@ -13,7 +17,11 @@
       "loop": true,
       "bones": {
         "bone": {
-          "rotation": [0, 0, 0]
+          "rotation": [
+            0,
+            0,
+            0
+          ]
         }
       }
     },
@@ -21,7 +29,11 @@
       "loop": true,
       "bones": {
         "bone": {
-          "rotation": [90, 0, 0]
+          "rotation": [
+            90,
+            0,
+            0
+          ]
         }
       }
     },
@@ -29,7 +41,11 @@
       "loop": true,
       "bones": {
         "bone": {
-          "rotation": [90, 180, 0]
+          "rotation": [
+            90,
+            180,
+            0
+          ]
         }
       }
     },
@@ -37,7 +53,11 @@
       "loop": true,
       "bones": {
         "bone": {
-          "rotation": [90, -90, 0]
+          "rotation": [
+            90,
+            -90,
+            0
+          ]
         }
       }
     },
@@ -45,7 +65,11 @@
       "loop": true,
       "bones": {
         "bone": {
-          "rotation": [90, 90, 0]
+          "rotation": [
+            90,
+            90,
+            0
+          ]
         }
       }
     },
@@ -54,12 +78,11 @@
       "loop": "hold_on_last_frame",
       "bones": {
         "bone": {
-          "rotation": [0, 0, 0]
-        }
-      },
-      "sound_effects": {
-        "0.0": {
-          "effect": "barrel_open"
+          "rotation": [
+            0,
+            0,
+            0
+          ]
         }
       }
     },
@@ -68,12 +91,11 @@
       "loop": "hold_on_last_frame",
       "bones": {
         "bone": {
-          "rotation": [0, 0, 0]
-        }
-      },
-      "sound_effects": {
-        "0.3": {
-          "effect": "barrel_close"
+          "rotation": [
+            0,
+            0,
+            0
+          ]
         }
       }
     }

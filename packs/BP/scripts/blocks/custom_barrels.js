@@ -15,8 +15,16 @@ import {
   snapshotInventory
 } from "../containers/container_inventory.js";
 import { getRotation, locationsClose } from "../containers/container_locations.js";
+import {
+  forgetContainerOpenState,
+  handleContainerClosed,
+  handleContainerOpened
+} from "../containers/container_open_state.js";
+import { playContainerSound } from "../containers/container_sounds.js";
 
 const BARREL_ENTITY_Y_OFFSET = 0.24375;
+const BARREL_OPEN_SOUND = "block.barrel.open";
+const BARREL_CLOSE_SOUND = "block.barrel.close";
 const killedBarrelRestores = new Map();
 const suppressedBarrelRestoreKeys = new Set();
 
@@ -42,8 +50,7 @@ function getCenteredBarrelEntityLocation(location) {
   };
 }
 
-function setBarrelProperties(entity, type, rotation) {
-  entity.setProperty?.("better_containers:barrel_type", type);
+function setBarrelRotation(entity, rotation) {
   entity.setProperty?.("better_containers:rotation", rotation);
 }
 
@@ -104,7 +111,7 @@ function repairBarrelEntityTagFromBlock(entity, type) {
     const block = entity.dimension.getBlock(location);
     if (block?.typeId !== definition.blockId) return false;
 
-    setBarrelProperties(entity, type, getRotation(block));
+    setBarrelRotation(entity, getRotation(block));
     setBarrelLocationTag(entity, type, location);
     moveEntityToLocation(entity, getCenteredBarrelEntityLocation(location));
     return true;
@@ -174,6 +181,7 @@ function suppressBarrelRestoreForEntity(entity) {
 
 function removeBarrelEntity(entity) {
   try {
+    forgetContainerOpenState(entity);
     suppressBarrelRestoreForEntity(entity);
     entity.remove();
   } catch {}
@@ -186,7 +194,7 @@ function createBarrelEntity(block, dimension, type, rotation) {
   const location = block.location;
   const existing = findBarrelEntityAtBlock(dimension, type, location);
   if (existing) {
-    setBarrelProperties(existing, type, rotation);
+    setBarrelRotation(existing, rotation);
     setBarrelNameTag(existing, type);
     centerBarrelEntity(existing, type);
     return;
@@ -195,10 +203,9 @@ function createBarrelEntity(block, dimension, type, rotation) {
   const entity = dimension.spawnEntity(definition.entityId, getCenteredBarrelEntityLocation(location));
   if (!entity) return;
 
-  setBarrelProperties(entity, type, rotation);
+  setBarrelRotation(entity, rotation);
   setBarrelNameTag(entity, type);
   setBarrelLocationTag(entity, type, location);
-  entity.triggerEvent("better_containers:open_close");
 }
 
 function ensureBarrelEntityForBlock(block, dimension) {
@@ -298,10 +305,9 @@ function recreateKilledBarrel(record) {
   const entity = dimension.spawnEntity(definition.entityId, getCenteredBarrelEntityLocation(record.location));
   if (!entity) return false;
 
-  setBarrelProperties(entity, record.type, record.rotation);
+  setBarrelRotation(entity, record.rotation);
   setBarrelNameTag(entity, record.type);
   setBarrelLocationTag(entity, record.type, record.location);
-  entity.triggerEvent("better_containers:open_close");
   restoreInventory(entity, record.inventory);
   return true;
 }
@@ -350,14 +356,27 @@ system.beforeEvents.startup.subscribe((event) => {
   });
 });
 
-world.afterEvents.entityContainerOpened.subscribe(({ entity }) => {
+world.afterEvents.entityContainerOpened.subscribe((event) => {
+  const { entity } = event;
   if (!entity || !BARREL_ENTITY_IDS.has(entity.typeId)) return;
 
   const type = getBarrelTypeFromEntityId(entity.typeId);
   if (type) normalizeBarrelEntity(entity);
 
-  entity.triggerEvent("better_containers:open");
-  entity.triggerEvent("better_containers:open_close");
+  handleContainerOpened(event, entity, (openedEntity) => {
+    openedEntity.triggerEvent("better_containers:open");
+    playContainerSound(openedEntity, BARREL_OPEN_SOUND);
+  });
+});
+
+world.afterEvents.entityContainerClosed?.subscribe((event) => {
+  const { entity } = event;
+  if (!entity || !BARREL_ENTITY_IDS.has(entity.typeId)) return;
+
+  handleContainerClosed(event, entity, (closedEntity) => {
+    closedEntity.triggerEvent("better_containers:close");
+    playContainerSound(closedEntity, BARREL_CLOSE_SOUND);
+  });
 });
 
 world.afterEvents.playerInteractWithBlock.subscribe(({ block, player }) => {

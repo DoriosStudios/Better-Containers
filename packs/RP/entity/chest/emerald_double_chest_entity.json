@@ -20,8 +20,7 @@
       },
       "scripts": {
         "pre_animation": [
-          "v.is_opened = query.property('better_containers:is_opened');",
-          "v.timer = q.life_time + 0.6;"
+          "v.is_opened = query.property('better_containers:is_opened');"
         ],
         "animate": [
           "general_controller",
@@ -44,11 +43,7 @@
       },
       "render_controllers": [
         "controller.render.default"
-      ],
-      "sound_effects": {
-        "chest_open": "random.chestopen",
-        "chest_close": "random.chestclosed"
-      }
+      ]
     }
   }
 }

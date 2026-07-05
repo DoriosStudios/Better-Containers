@@ -18,12 +18,16 @@ import {
 } from "../containers/container_inventory.js";
 import {
   getCenteredSingleEntityLocation,
-  getDoubleBlockPositions,
   getDoubleSideDirections,
   getRotation,
   getSingleChestTag,
   setSelectionForBlocks
 } from "../containers/container_locations.js";
+import {
+  handleContainerClosed,
+  handleContainerOpened
+} from "../containers/container_open_state.js";
+import { playContainerSound } from "../containers/container_sounds.js";
 import {
   createDoubleChestEntity,
   createSingleChestEntity,
@@ -32,9 +36,11 @@ import {
   normalizeChestEntity,
   registerChestEntityRestoreEvents,
   removeEntity,
-  setChestNameTag,
-  setChestProperties
+  setChestNameTag
 } from "../containers/container_entities.js";
+
+const CHEST_OPEN_SOUND = "random.chestopen";
+const CHEST_CLOSE_SOUND = "random.chestclosed";
 
 function handleChestPlace(block, dimension) {
   if (!CHEST_BLOCK_IDS.has(block.typeId)) return;
@@ -94,10 +100,8 @@ function handleChestBreak(block, dimension, brokenBlockPermutation) {
 
     if (newSingleEntity) {
       newSingleEntity.setProperty?.("better_containers:rotation", getRotation(otherBlock));
-      setChestProperties(newSingleEntity, type);
       setChestNameTag(newSingleEntity, type, false);
       newSingleEntity.addTag(getSingleChestTag(type, otherLocation));
-      newSingleEntity.triggerEvent("better_containers:open_close");
       centerSingleChestEntity(newSingleEntity, type);
       system.runTimeout(() => {
         centerSingleChestEntity(newSingleEntity, type);
@@ -119,21 +123,6 @@ function handleChestBreak(block, dimension, brokenBlockPermutation) {
   removeEntity(entity);
 }
 
-function handleChestCompactState(id, sourceEntity) {
-  if (!sourceEntity || (id !== "better_containers:compact" && id !== "better_containers:normal")) return;
-  if (!DOUBLE_ENTITY_IDS.has(sourceEntity.typeId)) return;
-
-  if (id === "better_containers:compact") {
-    setSelectionForBlocks(sourceEntity.dimension, getDoubleBlockPositions(sourceEntity), false);
-    system.runTimeout(() => {
-      setSelectionForBlocks(sourceEntity.dimension, getDoubleBlockPositions(sourceEntity), true);
-    }, 2);
-    return;
-  }
-
-  setSelectionForBlocks(sourceEntity.dimension, getDoubleBlockPositions(sourceEntity), true);
-}
-
 system.beforeEvents.startup.subscribe((event) => {
   event.blockComponentRegistry.registerCustomComponent(CHEST_COMPONENT_ID, {
     onPlace({ block, dimension }) {
@@ -145,7 +134,8 @@ system.beforeEvents.startup.subscribe((event) => {
   });
 });
 
-world.afterEvents.entityContainerOpened.subscribe(({ entity }) => {
+world.afterEvents.entityContainerOpened.subscribe((event) => {
+  const { entity } = event;
   if (!entity) return;
   if (!SINGLE_ENTITY_IDS.has(entity.typeId) && !DOUBLE_ENTITY_IDS.has(entity.typeId)) return;
 
@@ -153,8 +143,21 @@ world.afterEvents.entityContainerOpened.subscribe(({ entity }) => {
   const type = getChestTypeFromEntityId(entity.typeId);
   if (type) setChestNameTag(entity, type, DOUBLE_ENTITY_IDS.has(entity.typeId));
 
-  entity.triggerEvent("better_containers:open");
-  entity.triggerEvent("better_containers:open_close");
+  handleContainerOpened(event, entity, (openedEntity) => {
+    openedEntity.triggerEvent("better_containers:open");
+    playContainerSound(openedEntity, CHEST_OPEN_SOUND);
+  });
+});
+
+world.afterEvents.entityContainerClosed?.subscribe((event) => {
+  const { entity } = event;
+  if (!entity) return;
+  if (!SINGLE_ENTITY_IDS.has(entity.typeId) && !DOUBLE_ENTITY_IDS.has(entity.typeId)) return;
+
+  handleContainerClosed(event, entity, (closedEntity) => {
+    closedEntity.triggerEvent("better_containers:close");
+    playContainerSound(closedEntity, CHEST_CLOSE_SOUND);
+  });
 });
 
 world.afterEvents.entityLoad.subscribe(({ entity }) => {
@@ -170,7 +173,3 @@ world.afterEvents.blockExplode.subscribe(({ block, dimension, explodedBlockPermu
 });
 
 registerChestEntityRestoreEvents();
-
-system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity }) => {
-  handleChestCompactState(id, sourceEntity);
-});

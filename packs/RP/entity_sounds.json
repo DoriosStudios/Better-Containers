@@ -1,0 +1,166 @@
+{
+  "entity_sounds": {
+    "entities": {
+      "better_containers:iron_chest_entity": {
+        "volume": 0.0,
+        "pitch": 1.0,
+        "events": {
+          "hurt": "random.pop",
+          "death": "random.pop"
+        }
+      },
+      "better_containers:gold_chest_entity": {
+        "volume": 0.0,
+        "pitch": 1.0,
+        "events": {
+          "hurt": "random.pop",
+          "death": "random.pop"
+        }
+      },
+      "better_containers:emerald_chest_entity": {
+        "volume": 0.0,
+        "pitch": 1.0,
+        "events": {
+          "hurt": "random.pop",
+          "death": "random.pop"
+        }
+      },
+      "better_containers:diamond_chest_entity": {
+        "volume": 0.0,
+        "pitch": 1.0,
+        "events": {
+          "hurt": "random.pop",
+          "death": "random.pop"
+        }
+      },
+      "better_containers:netherite_chest_entity": {
+        "volume": 0.0,
+        "pitch": 1.0,
+        "events": {
+          "hurt": "random.pop",
+          "death": "random.pop"
+        }
+      },
+      "better_containers:iron_double_chest_entity": {
+        "volume": 0.0,
+        "pitch": 1.0,
+        "events": {
+          "hurt": "random.pop",
+          "death": "random.pop"
+        }
+      },
+      "better_containers:gold_double_chest_entity": {
+        "volume": 0.0,
+        "pitch": 1.0,
+        "events": {
+          "hurt": "random.pop",
+          "death": "random.pop"
+        }
+      },
+      "better_containers:emerald_double_chest_entity": {
+        "volume": 0.0,
+        "pitch": 1.0,
+        "events": {
+          "hurt": "random.pop",
+          "death": "random.pop"
+        }
+      },
+      "better_containers:diamond_double_chest_entity": {
+        "volume": 0.0,
+        "pitch": 1.0,
+        "events": {
+          "hurt": "random.pop",
+          "death": "random.pop"
+        }
+      },
+      "better_containers:netherite_double_chest_entity": {
+        "volume": 0.0,
+        "pitch": 1.0,
+        "events": {
+          "hurt": "random.pop",
+          "death": "random.pop"
+        }
+      },
+      "better_containers:iron_barrel_entity": {
+        "volume": 0.0,
+        "pitch": 1.0,
+        "events": {
+          "hurt": "random.pop",
+          "death": "random.pop"
+        }
+      },
+      "better_containers:gold_barrel_entity": {
+        "volume": 0.0,
+        "pitch": 1.0,
+        "events": {
+          "hurt": "random.pop",
+          "death": "random.pop"
+        }
+      },
+      "better_containers:emerald_barrel_entity": {
+        "volume": 0.0,
+        "pitch": 1.0,
+        "events": {
+          "hurt": "random.pop",
+          "death": "random.pop"
+        }
+      },
+      "better_containers:diamond_barrel_entity": {
+        "volume": 0.0,
+        "pitch": 1.0,
+        "events": {
+          "hurt": "random.pop",
+          "death": "random.pop"
+        }
+      },
+      "better_containers:netherite_barrel_entity": {
+        "volume": 0.0,
+        "pitch": 1.0,
+        "events": {
+          "hurt": "random.pop",
+          "death": "random.pop"
+        }
+      },
+      "better_containers:iron_shulker_entity": {
+        "volume": 0.0,
+        "pitch": 1.0,
+        "events": {
+          "hurt": "random.pop",
+          "death": "random.pop"
+        }
+      },
+      "better_containers:gold_shulker_entity": {
+        "volume": 0.0,
+        "pitch": 1.0,
+        "events": {
+          "hurt": "random.pop",
+          "death": "random.pop"
+        }
+      },
+      "better_containers:emerald_shulker_entity": {
+        "volume": 0.0,
+        "pitch": 1.0,
+        "events": {
+          "hurt": "random.pop",
+          "death": "random.pop"
+        }
+      },
+      "better_containers:diamond_shulker_entity": {
+        "volume": 0.0,
+        "pitch": 1.0,
+        "events": {
+          "hurt": "random.pop",
+          "death": "random.pop"
+        }
+      },
+      "better_containers:netherite_shulker_entity": {
+        "volume": 0.0,
+        "pitch": 1.0,
+        "events": {
+          "hurt": "random.pop",
+          "death": "random.pop"
+        }
+      }
+    }
+  }
+}

@@ -23,8 +23,7 @@
       },
       "scripts": {
         "pre_animation": [
-          "v.is_opened = query.property('better_containers:is_opened');",
-          "v.timer = q.life_time + 0.6;"
+          "v.is_opened = query.property('better_containers:is_opened');"
         ],
         "animate": [
           "general_controller",
@@ -53,11 +52,7 @@
       },
       "render_controllers": [
         "controller.render.better_containers.barrel"
-      ],
-      "sound_effects": {
-        "barrel_open": "block.barrel.open",
-        "barrel_close": "block.barrel.close"
-      }
+      ]
     }
   }
 }
