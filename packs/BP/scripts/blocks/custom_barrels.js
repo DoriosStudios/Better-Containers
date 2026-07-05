@@ -3,15 +3,12 @@ import {
   BARREL_BLOCK_IDS,
   BARREL_COMPONENT_ID,
   BARREL_ENTITY_IDS,
-  BARREL_TYPES,
-  DIMENSION_IDS,
   getBarrelDefinition,
   getBarrelNameTag,
   getBarrelTypeFromBlockId,
   getBarrelTypeFromEntityId
 } from "../containers/barrel_definitions.js";
 import {
-  clearInventory,
   dropInventory,
   dropInventoryItems,
   restoreInventory,
@@ -19,11 +16,7 @@ import {
 } from "../containers/container_inventory.js";
 import { getRotation, locationsClose } from "../containers/container_locations.js";
 
-const REPAIR_SCAN_RADIUS = 8;
-const REPAIR_SCAN_BATCH_SIZE = 128;
 const BARREL_ENTITY_Y_OFFSET = 0.24375;
-const queuedRepairChecks = [];
-const queuedRepairKeys = new Set();
 const killedBarrelRestores = new Map();
 const suppressedBarrelRestoreKeys = new Set();
 
@@ -63,6 +56,21 @@ function setBarrelNameTag(entity, type) {
   } catch {}
 }
 
+function removeBarrelTags(entity) {
+  try {
+    for (const tag of entity.getTags()) {
+      if (tag.startsWith("barrel_")) entity.removeTag(tag);
+    }
+  } catch {}
+}
+
+function setBarrelLocationTag(entity, type, location) {
+  removeBarrelTags(entity);
+  try {
+    entity.addTag(getBarrelTag(type, location));
+  } catch {}
+}
+
 function moveEntityToLocation(entity, location) {
   try {
     if (locationsClose(entity.location, location)) return;
@@ -76,6 +84,33 @@ function centerBarrelEntity(entity, type) {
     if (!location) return;
     moveEntityToLocation(entity, getCenteredBarrelEntityLocation(location));
   } catch {}
+}
+
+function getEntityBlockLocation(entity) {
+  const { x, y, z } = entity.location;
+  return {
+    x: Math.floor(x),
+    y: Math.floor(y),
+    z: Math.floor(z)
+  };
+}
+
+function repairBarrelEntityTagFromBlock(entity, type) {
+  const definition = getBarrelDefinition(type);
+  if (!definition) return false;
+
+  try {
+    const location = getEntityBlockLocation(entity);
+    const block = entity.dimension.getBlock(location);
+    if (block?.typeId !== definition.blockId) return false;
+
+    setBarrelProperties(entity, type, getRotation(block));
+    setBarrelLocationTag(entity, type, location);
+    moveEntityToLocation(entity, getCenteredBarrelEntityLocation(location));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function findBarrelEntityAtBlock(dimension, type, location) {
@@ -162,7 +197,7 @@ function createBarrelEntity(block, dimension, type, rotation) {
 
   setBarrelProperties(entity, type, rotation);
   setBarrelNameTag(entity, type);
-  entity.addTag(getBarrelTag(type, location));
+  setBarrelLocationTag(entity, type, location);
   entity.triggerEvent("better_containers:open_close");
 }
 
@@ -174,6 +209,17 @@ function ensureBarrelEntityForBlock(block, dimension) {
 
   if (findBarrelEntityAtBlock(dimension, type, block.location)) return;
   createBarrelEntity(block, dimension, type, getRotation(block));
+}
+
+function normalizeBarrelEntity(entity) {
+  const type = getBarrelTypeFromEntityId(entity?.typeId);
+  if (!type) return;
+
+  try {
+    setBarrelNameTag(entity, type);
+    repairBarrelEntityTagFromBlock(entity, type);
+    centerBarrelEntity(entity, type);
+  } catch {}
 }
 
 function handleBarrelPlace(block, dimension) {
@@ -254,7 +300,7 @@ function recreateKilledBarrel(record) {
 
   setBarrelProperties(entity, record.type, record.rotation);
   setBarrelNameTag(entity, record.type);
-  entity.addTag(record.key);
+  setBarrelLocationTag(entity, record.type, record.location);
   entity.triggerEvent("better_containers:open_close");
   restoreInventory(entity, record.inventory);
   return true;
@@ -293,72 +339,6 @@ function registerBarrelEntityRestoreEvents() {
   }
 }
 
-function ensureBarrelNameTags() {
-  for (const dimensionId of DIMENSION_IDS) {
-    let dimension;
-    try {
-      dimension = world.getDimension(dimensionId);
-    } catch {
-      continue;
-    }
-
-    for (const type of BARREL_TYPES) {
-      const definition = getBarrelDefinition(type);
-      for (const entity of dimension.getEntities({ type: definition.entityId })) {
-        try {
-          setBarrelNameTag(entity, type);
-          const location = entity.getTags().map((tag) => parseBarrelTag(type, tag)).find(Boolean);
-          const block = location ? dimension.getBlock(location) : undefined;
-          if (block?.typeId === definition.blockId) setBarrelProperties(entity, type, getRotation(block));
-          centerBarrelEntity(entity, type);
-        } catch {}
-      }
-    }
-  }
-}
-
-function queueBarrelRepairScanAroundPlayers() {
-  const seenThisPass = new Set();
-
-  for (const player of world.getPlayers()) {
-    let dimension;
-    let base;
-    try {
-      dimension = player.dimension;
-      base = {
-        x: Math.floor(player.location.x),
-        y: Math.floor(player.location.y),
-        z: Math.floor(player.location.z)
-      };
-    } catch {
-      continue;
-    }
-
-    for (let x = base.x - REPAIR_SCAN_RADIUS; x <= base.x + REPAIR_SCAN_RADIUS; x++) {
-      for (let y = base.y - REPAIR_SCAN_RADIUS; y <= base.y + REPAIR_SCAN_RADIUS; y++) {
-        for (let z = base.z - REPAIR_SCAN_RADIUS; z <= base.z + REPAIR_SCAN_RADIUS; z++) {
-          const key = `${dimension.id}:${x}:${y}:${z}`;
-          if (seenThisPass.has(key) || queuedRepairKeys.has(key)) continue;
-          seenThisPass.add(key);
-          queuedRepairKeys.add(key);
-          queuedRepairChecks.push({ dimension, location: { x, y, z }, key });
-        }
-      }
-    }
-  }
-}
-
-function processQueuedBarrelRepairChecks() {
-  for (let i = 0; i < REPAIR_SCAN_BATCH_SIZE && queuedRepairChecks.length > 0; i++) {
-    const entry = queuedRepairChecks.shift();
-    queuedRepairKeys.delete(entry.key);
-
-    try {
-      ensureBarrelEntityForBlock(entry.dimension.getBlock(entry.location), entry.dimension);
-    } catch {}
-  }
-}
-
 system.beforeEvents.startup.subscribe((event) => {
   event.blockComponentRegistry.registerCustomComponent(BARREL_COMPONENT_ID, {
     onPlace({ block, dimension }) {
@@ -370,14 +350,30 @@ system.beforeEvents.startup.subscribe((event) => {
   });
 });
 
-world.afterEvents.playerInteractWithEntity.subscribe(({ target }) => {
-  if (!target || !BARREL_ENTITY_IDS.has(target.typeId)) return;
+world.afterEvents.entityContainerOpened.subscribe(({ entity }) => {
+  if (!entity || !BARREL_ENTITY_IDS.has(entity.typeId)) return;
 
-  const type = getBarrelTypeFromEntityId(target.typeId);
-  if (type) setBarrelNameTag(target, type);
+  const type = getBarrelTypeFromEntityId(entity.typeId);
+  if (type) normalizeBarrelEntity(entity);
 
-  target.triggerEvent("better_containers:open");
-  target.triggerEvent("better_containers:open_close");
+  entity.triggerEvent("better_containers:open");
+  entity.triggerEvent("better_containers:open_close");
+});
+
+world.afterEvents.playerInteractWithBlock.subscribe(({ block, player }) => {
+  ensureBarrelEntityForBlock(block, player.dimension);
+});
+
+world.afterEvents.playerPlaceBlock.subscribe(({ block, dimension }) => {
+  ensureBarrelEntityForBlock(block, dimension);
+});
+
+world.afterEvents.entityLoad.subscribe(({ entity }) => {
+  normalizeBarrelEntity(entity);
+});
+
+world.afterEvents.entitySpawn.subscribe(({ entity }) => {
+  normalizeBarrelEntity(entity);
 });
 
 world.afterEvents.blockExplode.subscribe(({ block, dimension, explodedBlockPermutation }) => {
@@ -385,7 +381,3 @@ world.afterEvents.blockExplode.subscribe(({ block, dimension, explodedBlockPermu
 });
 
 registerBarrelEntityRestoreEvents();
-
-system.runInterval(processQueuedBarrelRepairChecks, 1);
-system.runInterval(ensureBarrelNameTags, 100);
-system.runInterval(queueBarrelRepairScanAroundPlayers, 100);

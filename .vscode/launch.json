@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Minecraft Bedrock Debugger",
+      "type": "minecraft-js",
+      "request": "attach",
+      "mode": "listen",
+      "localRoot": "${workspaceFolder}/packs/BP/scripts",
+      "port": 19144
+    }
+  ]
+}

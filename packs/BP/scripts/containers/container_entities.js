@@ -16,6 +16,7 @@ import {
   getDoubleChestPartTag,
   getDoubleChestTag,
   getSingleChestTag,
+  getRotation,
   locationsClose,
   locationsEqual,
   parseDoubleChestTag,
@@ -122,6 +123,95 @@ export function restoreDoubleChestHitbox(entity, rotation = entity.getProperty?.
   } catch {}
 }
 
+function removeChestTags(entity) {
+  try {
+    for (const tag of entity.getTags()) {
+      if (tag.startsWith("chest_")) entity.removeTag(tag);
+    }
+  } catch {}
+}
+
+function setSingleChestLocationTag(entity, type, location) {
+  removeChestTags(entity);
+  try {
+    entity.addTag(getSingleChestTag(type, location));
+  } catch {}
+}
+
+function setDoubleChestLocationTags(entity, type, locationA, locationB) {
+  removeChestTags(entity);
+  ensureDoubleChestTags(entity, type, locationA, locationB);
+}
+
+function getEntityBlockLocation(entity) {
+  const { x, y, z } = entity.location;
+  return {
+    x: Math.floor(x),
+    y: Math.floor(y),
+    z: Math.floor(z)
+  };
+}
+
+function repairSingleChestEntityTagFromBlock(entity, type) {
+  const definition = getChestDefinition(type);
+  if (!definition) return false;
+
+  try {
+    const location = getEntityBlockLocation(entity);
+    const block = entity.dimension.getBlock(location);
+    if (block?.typeId !== definition.blockId) return false;
+
+    entity.setProperty?.("better_containers:rotation", getRotation(block));
+    setChestProperties(entity, type);
+    setChestNameTag(entity, type, false);
+    setSingleChestLocationTag(entity, type, location);
+    centerSingleChestEntity(entity, type);
+    setSelectionForBlocks(entity.dimension, [location], false);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function repairDoubleChestEntityTagFromBlocks(entity, type) {
+  const definition = getChestDefinition(type);
+  if (!definition) return false;
+
+  try {
+    const [locationA, locationB] = getDoubleBlockPositions(entity);
+    const blockA = entity.dimension.getBlock(locationA);
+    const blockB = entity.dimension.getBlock(locationB);
+    if (blockA?.typeId !== definition.blockId || blockB?.typeId !== definition.blockId) return false;
+
+    const rotation = getRotation(blockA);
+    if (getRotation(blockB) !== rotation) return false;
+
+    entity.setProperty?.("better_containers:rotation", rotation);
+    setChestProperties(entity, type);
+    setChestNameTag(entity, type, true);
+    setDoubleChestLocationTags(entity, type, locationA, locationB);
+    centerDoubleChestEntity(entity, type);
+    restoreDoubleChestHitbox(entity, rotation);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function normalizeChestEntity(entity) {
+  const type = getChestTypeFromEntityId(entity?.typeId);
+  if (!type) return;
+
+  try {
+    if (DOUBLE_ENTITY_IDS.has(entity.typeId)) {
+      repairDoubleChestEntityTagFromBlocks(entity, type);
+      return;
+    }
+
+    repairSingleChestEntityTagFromBlock(entity, type);
+  } catch {}
+}
+
 function runNextTick(callback) {
   system.runTimeout(callback, 1);
 }
@@ -130,7 +220,7 @@ function finalizeSingleChestEntity(entity, type, location, rotation) {
   entity.setProperty?.("better_containers:rotation", rotation);
   setChestProperties(entity, type);
   setChestNameTag(entity, type, false);
-  entity.addTag(getSingleChestTag(type, location));
+  setSingleChestLocationTag(entity, type, location);
   entity.triggerEvent("better_containers:open_close");
   centerSingleChestEntity(entity, type);
   runNextTick(() => {
@@ -142,7 +232,7 @@ function finalizeDoubleChestEntity(entity, type, locationA, locationB, rotation)
   entity.setProperty?.("better_containers:rotation", rotation);
   setChestProperties(entity, type);
   setChestNameTag(entity, type, true);
-  ensureDoubleChestTags(entity, type, locationA, locationB);
+  setDoubleChestLocationTags(entity, type, locationA, locationB);
   entity.triggerEvent("better_containers:open_close");
   centerDoubleChestEntity(entity, type);
   runNextTick(() => {

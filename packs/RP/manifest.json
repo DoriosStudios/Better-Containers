@@ -41,5 +41,17 @@
         0
       ]
     }
+  ],
+  "subpacks": [
+    {
+      "folder_name": "scroll_ui",
+      "name": "Scroll UI",
+      "memory_tier": 0
+    },
+    {
+      "folder_name": "expanded_ui",
+      "name": "Expanded UI",
+      "memory_tier": 0
+    }
   ]
 }

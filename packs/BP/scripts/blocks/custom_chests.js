@@ -29,6 +29,7 @@ import {
   createSingleChestEntity,
   centerSingleChestEntity,
   findDoubleChestEntityAtBlock,
+  normalizeChestEntity,
   registerChestEntityRestoreEvents,
   removeEntity,
   setChestNameTag,
@@ -144,15 +145,24 @@ system.beforeEvents.startup.subscribe((event) => {
   });
 });
 
-world.afterEvents.playerInteractWithEntity.subscribe(({ target }) => {
-  if (!target) return;
-  if (!SINGLE_ENTITY_IDS.has(target.typeId) && !DOUBLE_ENTITY_IDS.has(target.typeId)) return;
+world.afterEvents.entityContainerOpened.subscribe(({ entity }) => {
+  if (!entity) return;
+  if (!SINGLE_ENTITY_IDS.has(entity.typeId) && !DOUBLE_ENTITY_IDS.has(entity.typeId)) return;
 
-  const type = getChestTypeFromEntityId(target.typeId);
-  if (type) setChestNameTag(target, type, DOUBLE_ENTITY_IDS.has(target.typeId));
+  normalizeChestEntity(entity);
+  const type = getChestTypeFromEntityId(entity.typeId);
+  if (type) setChestNameTag(entity, type, DOUBLE_ENTITY_IDS.has(entity.typeId));
 
-  target.triggerEvent("better_containers:open");
-  target.triggerEvent("better_containers:open_close");
+  entity.triggerEvent("better_containers:open");
+  entity.triggerEvent("better_containers:open_close");
+});
+
+world.afterEvents.entityLoad.subscribe(({ entity }) => {
+  normalizeChestEntity(entity);
+});
+
+world.afterEvents.entitySpawn.subscribe(({ entity }) => {
+  normalizeChestEntity(entity);
 });
 
 world.afterEvents.blockExplode.subscribe(({ block, dimension, explodedBlockPermutation }) => {
