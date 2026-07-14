@@ -17,7 +17,7 @@
         "item": "minecraft:gold_ingot"
       },
       "B": {
-        "item": "minecraft:barrel"
+        "item": "better_containers:iron_barrel"
       }
     },
     "result": {
@@ -26,7 +26,7 @@
     },
     "unlock": [
       {
-        "item": "minecraft:barrel"
+        "item": "better_containers:iron_barrel"
       }
     ]
   }

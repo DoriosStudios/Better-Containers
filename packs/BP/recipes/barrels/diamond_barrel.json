@@ -17,7 +17,7 @@
         "item": "minecraft:diamond"
       },
       "B": {
-        "item": "minecraft:barrel"
+        "item": "better_containers:emerald_barrel"
       }
     },
     "result": {
@@ -26,7 +26,7 @@
     },
     "unlock": [
       {
-        "item": "minecraft:barrel"
+        "item": "better_containers:emerald_barrel"
       }
     ]
   }

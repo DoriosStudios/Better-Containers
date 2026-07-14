@@ -8,16 +8,19 @@
       "crafting_table"
     ],
     "pattern": [
-      "###",
-      "#C#",
-      "###"
+      "ISI",
+      "SCS",
+      "ISI"
     ],
     "key": {
-      "#": {
+      "I": {
         "item": "minecraft:netherite_ingot"
       },
+      "S": {
+        "item": "minecraft:netherite_scrap"
+      },
       "C": {
-        "item": "minecraft:chest"
+        "item": "better_containers:diamond_chest"
       }
     },
     "result": {
@@ -26,7 +29,7 @@
     },
     "unlock": [
       {
-        "item": "minecraft:chest"
+        "item": "better_containers:diamond_chest"
       }
     ]
   }

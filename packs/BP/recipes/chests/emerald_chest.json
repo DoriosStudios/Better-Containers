@@ -17,7 +17,7 @@
         "item": "minecraft:emerald"
       },
       "C": {
-        "item": "minecraft:chest"
+        "item": "better_containers:gold_chest"
       }
     },
     "result": {
@@ -26,7 +26,7 @@
     },
     "unlock": [
       {
-        "item": "minecraft:chest"
+        "item": "better_containers:gold_chest"
       }
     ]
   }

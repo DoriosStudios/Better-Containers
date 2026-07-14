@@ -17,7 +17,7 @@
         "item": "minecraft:emerald"
       },
       "S": {
-        "item": "minecraft:shulker_box"
+        "item": "better_containers:gold_shulker"
       }
     },
     "result": {
@@ -26,7 +26,7 @@
     },
     "unlock": [
       {
-        "item": "minecraft:shulker_box"
+        "item": "better_containers:gold_shulker"
       }
     ]
   }
