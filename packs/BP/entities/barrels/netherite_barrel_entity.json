@@ -41,6 +41,7 @@
         "family": [
           "better_containers:tile_entity",
           "better_containers:custom_barrel",
+          "dorios:container",
           "inanimate",
           "nolife"
         ]

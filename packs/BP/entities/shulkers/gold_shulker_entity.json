@@ -41,6 +41,7 @@
         "family": [
           "better_containers:tile_entity",
           "better_containers:custom_shulker",
+          "dorios:container",
           "inanimate",
           "nolife"
         ]

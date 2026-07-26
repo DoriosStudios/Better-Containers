@@ -80,6 +80,7 @@
         "precipitation_behavior": "obstruct_rain"
       },
       "better_containers:shulker": {},
+      "tag:dorios:item": {},
       "tag:minecraft:is_pickaxe_item_destructible": {}
     }
   }
