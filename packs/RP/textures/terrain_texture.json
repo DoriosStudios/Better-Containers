@@ -73,6 +73,27 @@
     },
     "better_containers_netherite_ore_shulker": {
       "textures": "textures/entity/shulker/netherite_ore_shulker"
+    },
+    "better_containers_drawer": {
+      "textures": "textures/blocks/drawers/drawer"
+    },
+    "better_containers_copper_drawer": {
+      "textures": "textures/blocks/drawers/copper_drawer"
+    },
+    "better_containers_iron_drawer": {
+      "textures": "textures/blocks/drawers/iron_drawer"
+    },
+    "better_containers_gold_drawer": {
+      "textures": "textures/blocks/drawers/gold_drawer"
+    },
+    "better_containers_emerald_drawer": {
+      "textures": "textures/blocks/drawers/emerald_drawer"
+    },
+    "better_containers_diamond_drawer": {
+      "textures": "textures/blocks/drawers/diamond_drawer"
+    },
+    "better_containers_netherite_drawer": {
+      "textures": "textures/blocks/drawers/netherite_drawer"
     }
   }
 }

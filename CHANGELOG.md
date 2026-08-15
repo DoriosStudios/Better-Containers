@@ -1,3 +1,14 @@
+# Better Containers v1.0.1
+
+## ADDED
+
+- Added Drawer, Copper Drawer, Iron Drawer, Gold Drawer, Emerald Drawer, Diamond Drawer, and Netherite Drawer blocks.
+- Added cardinal placement for every Drawer; storage behavior will be added later.
+
+## FIXED
+
+- Corrected Drawer orientation so the front faces the player.
+
 # Better Containers v1.0.0
 
 The first release of Better Containers adds new high-capacity storage options for Minecraft Bedrock Edition.

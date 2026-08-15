@@ -1,6 +1,14 @@
 better_containers:itemGroup.name.ore_chests=Ore Chests
 better_containers:itemGroup.name.ore_barrels=Ore Barrels
 better_containers:itemGroup.name.ore_shulkers=Ore Shulkers
+better_containers:itemGroup.name.drawers=Drawers
+tile.better_containers:drawer.name=Drawer\n§o§9@Better Containers
+tile.better_containers:copper_drawer.name=Copper Drawer\n§o§9@Better Containers
+tile.better_containers:iron_drawer.name=Iron Drawer\n§o§9@Better Containers
+tile.better_containers:gold_drawer.name=Gold Drawer\n§o§9@Better Containers
+tile.better_containers:emerald_drawer.name=Emerald Drawer\n§o§9@Better Containers
+tile.better_containers:diamond_drawer.name=Diamond Drawer\n§o§9@Better Containers
+tile.better_containers:netherite_drawer.name=Netherite Drawer\n§o§9@Better Containers
 item.better_containers:iron_chest=Iron Chest\n§o§9@Better Containers
 tile.better_containers:iron_chest.name=Iron Chest\n§o§9@Better Containers
 entity.better_containers:iron_chest.name=Iron Chest

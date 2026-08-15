@@ -1,6 +1,14 @@
 better_containers:itemGroup.name.ore_chests=Cofres de minerales
 better_containers:itemGroup.name.ore_barrels=Barriles de minerales
 better_containers:itemGroup.name.ore_shulkers=Shulkers de minerales
+better_containers:itemGroup.name.drawers=Cajones
+tile.better_containers:drawer.name=Cajón\n§o§9@Better Containers
+tile.better_containers:copper_drawer.name=Cajón de Cobre\n§o§9@Better Containers
+tile.better_containers:iron_drawer.name=Cajón de Hierro\n§o§9@Better Containers
+tile.better_containers:gold_drawer.name=Cajón de Oro\n§o§9@Better Containers
+tile.better_containers:emerald_drawer.name=Cajón de Esmeralda\n§o§9@Better Containers
+tile.better_containers:diamond_drawer.name=Cajón de Diamante\n§o§9@Better Containers
+tile.better_containers:netherite_drawer.name=Cajón de Netherite\n§o§9@Better Containers
 item.better_containers:iron_chest=Cofre de Hierro\n§o§9@Better Containers
 tile.better_containers:iron_chest.name=Cofre de Hierro\n§o§9@Better Containers
 entity.better_containers:iron_chest.name=Cofre de Hierro

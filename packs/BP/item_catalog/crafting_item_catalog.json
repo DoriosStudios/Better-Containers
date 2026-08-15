@@ -43,6 +43,21 @@
               "better_containers:diamond_shulker",
               "better_containers:netherite_shulker"
             ]
+          },
+          {
+            "group_identifier": {
+              "icon": "better_containers:drawer",
+              "name": "better_containers:itemGroup.name.drawers"
+            },
+            "items": [
+              "better_containers:drawer",
+              "better_containers:copper_drawer",
+              "better_containers:iron_drawer",
+              "better_containers:gold_drawer",
+              "better_containers:emerald_drawer",
+              "better_containers:diamond_drawer",
+              "better_containers:netherite_drawer"
+            ]
           }
         ]
       }
