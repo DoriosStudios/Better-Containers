@@ -1,0 +1,51 @@
+{
+  "format_version": "1.20.80",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "better_containers:drawer_entity",
+      "enable_attachables": true,
+      "materials": {
+        "default": "entity_alphatest",
+        "amount": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/empty",
+        "amount": "textures/blocks/drawers/drawer"
+      },
+      "geometry": {
+        "default": "geometry.better_containers.drawer_item_display",
+        "amount": "geometry.better_containers.drawer_amount_display"
+      },
+      "scripts": {
+        "pre_animation": [
+          "v.amount_digit_1 = q.property('better_containers:amount_digit_1');",
+          "v.amount_digit_2 = q.property('better_containers:amount_digit_2');",
+          "v.amount_digit_3 = q.property('better_containers:amount_digit_3');",
+          "v.amount_digit_4 = q.property('better_containers:amount_digit_4');",
+          "v.amount_digit_5 = q.property('better_containers:amount_digit_5');",
+          "v.amount_digit_6 = q.property('better_containers:amount_digit_6');"
+        ],
+        "animate": [
+          {
+            "display.hidden": "query.property('better_containers:display_mode') == 'hidden'"
+          },
+          {
+            "display.item": "query.property('better_containers:display_mode') == 'item'"
+          },
+          {
+            "display.block": "query.property('better_containers:display_mode') == 'block'"
+          }
+        ]
+      },
+      "animations": {
+        "display.hidden": "animation.better_containers.drawer_item_display.hidden",
+        "display.item": "animation.better_containers.drawer_item_display.item",
+        "display.block": "animation.better_containers.drawer_item_display.block"
+      },
+      "render_controllers": [
+        "controller.render.better_containers.drawer_item_display",
+        "controller.render.better_containers.drawer_amount_display"
+      ]
+    }
+  }
+}

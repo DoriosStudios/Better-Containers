@@ -4,7 +4,7 @@ import {
   SHULKER_STRUCTURE_TOKEN_PREFIX,
   SHULKER_STRUCTURE_TOKEN_RESET,
   getShulkerDefinition
-} from "./shulker_definitions.js";
+} from "./shulkerDefinitions.js";
 
 const MAX_LORE_ITEMS = 5;
 const STRUCTURE_INDEX_PATTERN = /^(\d+)$/;

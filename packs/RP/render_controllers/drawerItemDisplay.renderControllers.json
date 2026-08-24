@@ -1,0 +1,28 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.better_containers.drawer_item_display": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "is_hurt_color": {
+        "a": 0,
+        "r": 0,
+        "g": 0,
+        "b": 0
+      },
+      "on_fire_color": {
+        "a": 0,
+        "r": 0,
+        "g": 0,
+        "b": 0
+      }
+    }
+  }
+}

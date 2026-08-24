@@ -3,9 +3,38 @@
 ## ADDED
 
 - Added Drawer, Copper Drawer, Iron Drawer, Gold Drawer, Emerald Drawer, Diamond Drawer, and Netherite Drawer blocks.
-- Added cardinal placement for every Drawer; storage behavior will be added later.
+- Added cardinal placement for every Drawer.
+- Added centered Drawer entities that display the assigned item and are created and removed with their blocks.
+- Added direct Drawer insertion for matching items, including stored amount and capacity feedback.
+- Added dedicated Drawer display profiles for flat items and blocks, including flat rendering overrides for plant-like and utility blocks.
+- Added automatic flat-item display detection for identifiers containing `seed`.
+- Added a six-position Drawer amount display with compact decimal, `k`, `M`, and future-ready `B` symbols.
+- Added front-face Drawer extraction: hit normally for one item or while sneaking for one full stack.
+- Added double-interact insertion to store every matching, lore-free stack from the player's inventory.
+
+## CHANGED
+
+- Drawer action-bar messages now use localized item names with English and Mexican Spanish translations.
+
+- Drawers now reject items with a maximum stack size of one, except bucket items.
+- Drawers now reject item stacks with lore because their custom text cannot be preserved by type-based storage.
+- Drawers now take three seconds to destroy and are mined faster with axes.
+- Drawer interactions now only respond from the front face, matching hit extraction.
+
+- Updated the Drawer display hierarchy and profiles with Better Containers-specific scaling and alignment.
 
 ## FIXED
+
+- Changed Drawer insertions and extractions to use additive scoreboard updates, preventing simultaneous transactions from overwriting each other.
+
+- Lowered the Drawer amount display by two pixels.
+
+- Added an invisible default Drawer display state to prevent one-tick bind-pose flashes when assigning an item.
+
+- Fixed Drawer display animation aliases so hidden, item, and block profiles resolve correctly in Bedrock.
+- Corrected Drawer inventory models so their front face is shown without changing placed-block orientation.
+
+- Corrected the Drawer item display geometry and orientation so stored items render flat against the front face.
 
 - Corrected Drawer orientation so the front faces the player.
 

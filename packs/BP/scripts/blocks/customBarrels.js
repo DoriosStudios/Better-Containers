@@ -7,20 +7,20 @@ import {
   getBarrelNameTag,
   getBarrelTypeFromBlockId,
   getBarrelTypeFromEntityId
-} from "../containers/barrel_definitions.js";
+} from "../containers/barrelDefinitions.js";
 import {
   dropInventory,
   dropInventoryItems,
   restoreInventory,
   snapshotInventory
-} from "../containers/container_inventory.js";
-import { getRotation, locationsClose } from "../containers/container_locations.js";
+} from "../containers/containerInventory.js";
+import { getRotation, locationsClose } from "../containers/containerLocations.js";
 import {
   forgetContainerOpenState,
   handleContainerClosed,
   handleContainerOpened
-} from "../containers/container_open_state.js";
-import { playContainerSound } from "../containers/container_sounds.js";
+} from "../containers/containerOpenState.js";
+import { playContainerSound } from "../containers/containerSounds.js";
 
 const BARREL_ENTITY_Y_OFFSET = 0.24375;
 const BARREL_OPEN_SOUND = "block.barrel.open";

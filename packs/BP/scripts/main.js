@@ -1,3 +1,4 @@
-import "./blocks/custom_chests.js";
-import "./blocks/custom_barrels.js";
-import "./blocks/custom_shulkers.js";
+import "./blocks/customChests.js";
+import "./blocks/customBarrels.js";
+import "./blocks/customShulkers.js";
+import "./blocks/customDrawers.js";

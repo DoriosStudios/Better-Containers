@@ -1,4 +1,4 @@
-import { CHEST_BLOCK_IDS } from "./chest_definitions.js";
+import { CHEST_BLOCK_IDS } from "./chestDefinitions.js";
 
 export function getSingleChestTag(type, location) {
   return `chest_${type}_at_${location.x}_${location.y}_${location.z}`;

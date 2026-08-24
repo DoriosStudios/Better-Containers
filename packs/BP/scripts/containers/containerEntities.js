@@ -7,7 +7,7 @@ import {
   getChestTypeFromEntityId,
   getDoubleChestNameTag,
   getSingleChestNameTag
-} from "./chest_definitions.js";
+} from "./chestDefinitions.js";
 import {
   getCenteredDoubleEntityLocation,
   getCenteredSingleEntityLocation,
@@ -22,7 +22,7 @@ import {
   parseDoubleChestTag,
   parseSingleChestTag,
   setSelectionForBlocks
-} from "./container_locations.js";
+} from "./containerLocations.js";
 import {
   clearInventory,
   dropInventoryItems,
@@ -30,8 +30,8 @@ import {
   snapshotInventory,
   splitDoubleChestInventory,
   transferInventoryAtOffset
-} from "./container_inventory.js";
-import { forgetContainerOpenState } from "./container_open_state.js";
+} from "./containerInventory.js";
+import { forgetContainerOpenState } from "./containerOpenState.js";
 
 const killedChestRestores = new Map();
 const suppressedChestRestoreKeys = new Set();

@@ -1,0 +1,33 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.better_containers.drawer_item_display.hidden": {
+      "loop": "hold_on_last_frame",
+      "bones": {
+        "rightItem": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.better_containers.drawer_item_display.item": {
+      "loop": "hold_on_last_frame",
+      "bones": {
+        "rightItem": {
+          "scale": 1,
+          "rotation": [-254.71325, 11.21043, -165.09916],
+          "position": [1, -4, -0.5]
+        }
+      }
+    },
+    "animation.better_containers.drawer_item_display.block": {
+      "loop": "hold_on_last_frame",
+      "bones": {
+        "rightItem": {
+          "scale": 0.9,
+          "rotation": [-19.28456, -135.08439, 0.61155],
+          "position": [-3.4, 3, -1.5]
+        }
+      }
+    }
+  }
+}

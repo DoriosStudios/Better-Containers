@@ -8,24 +8,24 @@ import {
   getShulkerNameTag,
   getShulkerTypeFromBlockId,
   getShulkerTypeFromEntityId
-} from "../containers/shulker_definitions.js";
+} from "../containers/shulkerDefinitions.js";
 import {
   createShulkerItem,
   getShulkerStructureKeyFromIndex,
   getShulkerStructureKeyFromItem
-} from "../containers/shulker_item_inventory.js";
+} from "../containers/shulkerItemInventory.js";
 import {
   dropInventoryItems,
   restoreInventory,
   snapshotInventory
-} from "../containers/container_inventory.js";
-import { getRotation, locationsClose } from "../containers/container_locations.js";
+} from "../containers/containerInventory.js";
+import { getRotation, locationsClose } from "../containers/containerLocations.js";
 import {
   forgetContainerOpenState,
   handleContainerClosed,
   handleContainerOpened
-} from "../containers/container_open_state.js";
-import { playContainerSound } from "../containers/container_sounds.js";
+} from "../containers/containerOpenState.js";
+import { playContainerSound } from "../containers/containerSounds.js";
 
 const pendingPlacementStructures = new Map();
 const killedShulkerRestores = new Map();

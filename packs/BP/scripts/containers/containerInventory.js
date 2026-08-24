@@ -1,7 +1,7 @@
 import {
   getCenteredSingleEntityLocation,
   locationsEqual
-} from "./container_locations.js";
+} from "./containerLocations.js";
 
 export function snapshotInventory(entity) {
   try {

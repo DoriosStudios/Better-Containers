@@ -7,7 +7,7 @@ import {
   getChestDefinition,
   getChestTypeFromBlockId,
   getChestTypeFromEntityId
-} from "../containers/chest_definitions.js";
+} from "../containers/chestDefinitions.js";
 import {
   clearInventory,
   dropInventory,
@@ -15,19 +15,19 @@ import {
   restoreInventory,
   snapshotInventory,
   splitDoubleChestInventory
-} from "../containers/container_inventory.js";
+} from "../containers/containerInventory.js";
 import {
   getCenteredSingleEntityLocation,
   getDoubleSideDirections,
   getRotation,
   getSingleChestTag,
   setSelectionForBlocks
-} from "../containers/container_locations.js";
+} from "../containers/containerLocations.js";
 import {
   handleContainerClosed,
   handleContainerOpened
-} from "../containers/container_open_state.js";
-import { playContainerSound } from "../containers/container_sounds.js";
+} from "../containers/containerOpenState.js";
+import { playContainerSound } from "../containers/containerSounds.js";
 import {
   createDoubleChestEntity,
   createSingleChestEntity,
@@ -37,7 +37,7 @@ import {
   registerChestEntityRestoreEvents,
   removeEntity,
   setChestNameTag
-} from "../containers/container_entities.js";
+} from "../containers/containerEntities.js";
 
 const CHEST_OPEN_SOUND = "random.chestopen";
 const CHEST_CLOSE_SOUND = "random.chestclosed";

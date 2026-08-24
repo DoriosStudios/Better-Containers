@@ -1,0 +1,172 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "better_containers:drawer_entity",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "is_experimental": false,
+      "properties": {
+        "better_containers:display_mode": {
+          "type": "enum",
+          "values": [
+            "hidden",
+            "item",
+            "block"
+          ],
+          "default": "hidden",
+          "client_sync": true
+        },
+        "better_containers:amount_digit_1": {
+          "type": "int",
+          "range": [-1, 13],
+          "default": -1,
+          "client_sync": true
+        },
+        "better_containers:amount_digit_2": {
+          "type": "int",
+          "range": [-1, 13],
+          "default": -1,
+          "client_sync": true
+        },
+        "better_containers:amount_digit_3": {
+          "type": "int",
+          "range": [-1, 13],
+          "default": -1,
+          "client_sync": true
+        },
+        "better_containers:amount_digit_4": {
+          "type": "int",
+          "range": [-1, 13],
+          "default": -1,
+          "client_sync": true
+        },
+        "better_containers:amount_digit_5": {
+          "type": "int",
+          "range": [-1, 13],
+          "default": -1,
+          "client_sync": true
+        },
+        "better_containers:amount_digit_6": {
+          "type": "int",
+          "range": [-1, 13],
+          "default": -1,
+          "client_sync": true
+        }
+      }
+    },
+    "component_groups": {
+      "better_containers:instant_despawn": {
+        "minecraft:instant_despawn": {}
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "better_containers:drawer_entity",
+          "better_containers:drawer",
+          "dorios:item_storage",
+          "mob",
+          "inanimate",
+          "nolife"
+        ]
+      },
+      "minecraft:inventory": {
+        "inventory_size": 1,
+        "private": true,
+        "can_be_siphoned_from": false
+      },
+      "minecraft:health": {
+        "value": 1,
+        "min": 1,
+        "max": 1
+      },
+      "minecraft:damage_sensor": {
+        "triggers": {
+          "cause": "all",
+          "deals_damage": "no"
+        }
+      },
+      "minecraft:collision_box": {
+        "width": 0.1,
+        "height": 0.1
+      },
+      "minecraft:rotation_axis_aligned": {},
+      "minecraft:renders_when_invisible": {},
+      "minecraft:spell_effects": {
+        "add_effects": [
+          {
+            "visible": false,
+            "effect": "invisibility",
+            "duration": "infinite"
+          }
+        ]
+      },
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": false
+      },
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:knockback_resistance": {
+        "value": 100,
+        "max": 100
+      },
+      "minecraft:fire_immune": {},
+      "minecraft:persistent": {},
+      "minecraft:inside_block_notifier": {
+        "block_list": [
+          {
+            "block": { "name": "better_containers:drawer" },
+            "exited_block_event": { "event": "better_containers:despawn" }
+          },
+          {
+            "block": { "name": "better_containers:copper_drawer" },
+            "exited_block_event": { "event": "better_containers:despawn" }
+          },
+          {
+            "block": { "name": "better_containers:iron_drawer" },
+            "exited_block_event": { "event": "better_containers:despawn" }
+          },
+          {
+            "block": { "name": "better_containers:gold_drawer" },
+            "exited_block_event": { "event": "better_containers:despawn" }
+          },
+          {
+            "block": { "name": "better_containers:emerald_drawer" },
+            "exited_block_event": { "event": "better_containers:despawn" }
+          },
+          {
+            "block": { "name": "better_containers:diamond_drawer" },
+            "exited_block_event": { "event": "better_containers:despawn" }
+          },
+          {
+            "block": { "name": "better_containers:netherite_drawer" },
+            "exited_block_event": { "event": "better_containers:despawn" }
+          }
+        ]
+      },
+      "minecraft:on_death": {
+        "event": "better_containers:instant_despawn"
+      }
+    },
+    "events": {
+      "better_containers:despawn": {
+        "add": {
+          "component_groups": [
+            "better_containers:instant_despawn"
+          ]
+        }
+      },
+      "better_containers:instant_despawn": {
+        "add": {
+          "component_groups": [
+            "better_containers:instant_despawn"
+          ]
+        }
+      }
+    }
+  }
+}
