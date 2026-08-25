@@ -1,0 +1,33 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "better_containers:copper_drawer"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "###",
+      "#C#",
+      "###"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:copper_ingot"
+      },
+      "C": {
+        "item": "minecraft:chest"
+      }
+    },
+    "result": {
+      "item": "better_containers:copper_drawer",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "minecraft:copper_ingot"
+      }
+    ]
+  }
+}

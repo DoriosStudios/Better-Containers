@@ -56,6 +56,15 @@
       }
     },
     "component_groups": {
+      "better_containers:delayed_despawn": {
+        "minecraft:timer": {
+          "looping": false,
+          "time": [5, 5],
+          "time_down_event": {
+            "event": "better_containers:instant_despawn"
+          }
+        }
+      },
       "better_containers:instant_despawn": {
         "minecraft:instant_despawn": {}
       }
@@ -156,7 +165,7 @@
       "better_containers:despawn": {
         "add": {
           "component_groups": [
-            "better_containers:instant_despawn"
+            "better_containers:delayed_despawn"
           ]
         }
       },

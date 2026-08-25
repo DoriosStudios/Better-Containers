@@ -11,25 +11,33 @@
 - Added a six-position Drawer amount display with compact decimal, `k`, `M`, and future-ready `B` symbols.
 - Added front-face Drawer extraction: hit normally for one item or while sneaking for one full stack.
 - Added double-interact insertion to store every matching, lore-free stack from the player's inventory.
+- Added lightweight hopper automation for Drawers, with event-driven connection discovery, persistent entity-side connection caches, and conditional eight-tick processing.
+- Added persistent Drawer item records that preserve exact stored types and amounts when a Drawer is broken and placed again.
+- Added direct crafting recipes for all seven Drawer tiers.
 
 ## CHANGED
 
+- Replaced the Drawer's compact 3x5 amount characters with exact 5x7 Mojangles glyphs for digits and abbreviated units.
 - Drawer action-bar messages now use localized item names with English and Mexican Spanish translations.
 
 - Drawers now reject items with a maximum stack size of one, except bucket items.
 - Drawers now reject item stacks with lore because their custom text cannot be preserved by type-based storage.
 - Drawers now take three seconds to destroy and are mined faster with axes.
 - Drawer interactions now only respond from the front face, matching hit extraction.
+- Drawer drops are now fully script-owned, use localized content lore with an invisible one-use record ID, and restore their public tags and scores when placed.
+- Drawer item lore now labels and resets the formatting of its localized item and amount lines.
 
 - Updated the Drawer display hierarchy and profiles with Better Containers-specific scaling and alignment.
 
 ## FIXED
 
+- Added the dormant base tick configuration required by Bedrock for the Drawer's conditional hopper tick component.
 - Changed Drawer insertions and extractions to use additive scoreboard updates, preventing simultaneous transactions from overwriting each other.
 
 - Lowered the Drawer amount display by two pixels.
 
 - Added an invisible default Drawer display state to prevent one-tick bind-pose flashes when assigning an item.
+- Drawer entities now use direct scripted removal plus a five-second delayed despawn fallback, avoiding delayed vanilla-drop cleanup races.
 
 - Fixed Drawer display animation aliases so hidden, item, and block profiles resolve correctly in Bedrock.
 - Corrected Drawer inventory models so their front face is shown without changing placed-block orientation.

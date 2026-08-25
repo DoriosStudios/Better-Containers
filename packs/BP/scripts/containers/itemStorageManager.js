@@ -13,6 +13,14 @@ import {
 /** @typedef {import("@minecraft/server").ScoreboardObjective} ScoreboardObjective */
 
 /**
+ * Options used when creating an item storage manager.
+ *
+ * @typedef {object} ItemStorageManagerOptions
+ * @property {boolean} [syncDisplay=true] Rebuild the entity's visual cache immediately.
+ * @property {string} [blockTypeId] Block identifier override used after a block has been broken.
+ */
+
+/**
  * Describes the digital item storage supplied by one block type.
  *
  * `stackCapacity` is the number of stacks accepted by each type index. The
@@ -156,25 +164,28 @@ export class ItemStorageManager {
    *
    * @param {Block} block Block that supplies storage configuration.
    * @param {Entity} entity Entity whose tags and scoreboard identity hold the data.
+   * @param {ItemStorageManagerOptions} [options] Manager initialization behavior.
    * @throws {TypeError} When a block or entity was not supplied.
    * @throws {RangeError} When the block does not have a storage definition.
    */
-  constructor(block, entity) {
+  constructor(block, entity, options = {}) {
     if (!block || !entity) {
       throw new TypeError("ItemStorageManager requires a block and an entity");
     }
 
-    const definition = ItemStorageManager.getDefinition(block.typeId);
+    const blockTypeId = options.blockTypeId ?? block.typeId;
+    const definition = ItemStorageManager.getDefinition(blockTypeId);
     if (!definition) {
-      throw new RangeError(`Unsupported item storage block: ${block.typeId}`);
+      throw new RangeError(`Unsupported item storage block: ${blockTypeId}`);
     }
 
     this.block = block;
+    this.blockTypeId = blockTypeId;
     this.entity = entity;
     this.definition = definition;
 
     ItemStorageManager.initializeObjectives(definition.typeSlots);
-    this.syncDisplay();
+    if (options.syncDisplay !== false) this.syncDisplay();
   }
 
   /**

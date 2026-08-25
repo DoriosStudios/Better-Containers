@@ -84,3 +84,6 @@ better_containers.drawer.message.status=§b%s §f%s§7 / §f%s
 better_containers.drawer.message.already_stores=§cDrawer already stores §f%s
 better_containers.drawer.message.cannot_store=§c%s cannot be stored
 better_containers.drawer.message.has_lore=§c%s cannot be stored because it has lore
+better_containers.drawer.message.invalid_item=§cThis Drawer no longer has valid stored data
+better_containers.drawer.item.type=§r§7Item: §f%s
+better_containers.drawer.item.amount=§r§7Amount: §f%s

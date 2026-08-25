@@ -84,3 +84,6 @@ better_containers.drawer.message.status=§b%s §f%s§7 / §f%s
 better_containers.drawer.message.already_stores=§cEl cajón ya almacena §f%s
 better_containers.drawer.message.cannot_store=§cNo se puede almacenar §f%s
 better_containers.drawer.message.has_lore=§cNo se puede almacenar §f%s§c porque contiene texto descriptivo
+better_containers.drawer.message.invalid_item=§cEste cajón ya no tiene datos almacenados válidos
+better_containers.drawer.item.type=§r§7Objeto: §f%s
+better_containers.drawer.item.amount=§r§7Cantidad: §f%s
