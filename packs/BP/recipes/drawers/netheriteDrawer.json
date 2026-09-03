@@ -20,7 +20,7 @@
         "item": "minecraft:netherite_scrap"
       },
       "C": {
-        "item": "minecraft:chest"
+        "item": "better_containers:diamond_drawer"
       }
     },
     "result": {
@@ -29,7 +29,7 @@
     },
     "unlock": [
       {
-        "item": "minecraft:netherite_ingot"
+        "item": "better_containers:diamond_drawer"
       }
     ]
   }

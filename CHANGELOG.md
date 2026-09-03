@@ -17,6 +17,7 @@
 
 ## CHANGED
 
+- The base Drawer recipe now uses sticks, while every higher tier upgrades the previous Drawer without conflicting with Chest recipes.
 - Replaced the Drawer's compact 3x5 amount characters with exact 5x7 Mojangles glyphs for digits and abbreviated units.
 - Drawer action-bar messages now use localized item names with English and Mexican Spanish translations.
 
