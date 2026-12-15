@@ -3,8 +3,8 @@ import {
   SHULKER_STRUCTURE_ID_PREFIX,
   SHULKER_STRUCTURE_TOKEN_PREFIX,
   SHULKER_STRUCTURE_TOKEN_RESET,
-  getShulkerDefinition
-} from "./shulkerDefinitions.js";
+  SHULKERS
+} from "../config.js";
 
 const MAX_LORE_ITEMS = 5;
 const STRUCTURE_INDEX_PATTERN = /^(\d+)$/;
@@ -76,6 +76,7 @@ function getInventoryPreviewLore(items = []) {
   }
 
   const entries = [...entriesByKey.values()];
+  /** @type {import("@minecraft/server").RawMessage[]} */
   const lore = entries.slice(0, MAX_LORE_ITEMS).map(getLoreLine);
   const remaining = entries.length - MAX_LORE_ITEMS;
 
@@ -191,7 +192,7 @@ export function setShulkerStructureKeyOnItem(item, structureKey, items = []) {
 }
 
 export function createShulkerItem(type, options = {}) {
-  const definition = getShulkerDefinition(type);
+  const definition = SHULKERS[type];
   if (!definition) return undefined;
 
   try {

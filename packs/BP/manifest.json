@@ -8,17 +8,17 @@
   },
   "header": {
     "name": "Better Containers BP",
-    "description": "v1.0.0 - Dorios Studios",
+    "description": "v1.0.1 - Dorios Studios",
     "min_engine_version": [
       1,
-      21,
-      90
+      26,
+      70
     ],
     "uuid": "2f7a7a20-3b9b-45f4-9a55-f33a1d003a73",
     "version": [
       1,
       0,
-      0
+      1
     ]
   },
   "modules": [
@@ -49,12 +49,12 @@
       "version": [
         1,
         0,
-        0
+        1
       ]
     },
     {
       "module_name": "@minecraft/server",
-      "version": "2.7.0"
+      "version": "2.12.0"
     }
   ]
 }

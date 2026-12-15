@@ -1,51 +1,49 @@
 # Better Containers v1.0.1
 
-## ADDED
+This update adds seven Drawer tiers for bulk storage and fixes how Double Chests keep track of each half's contents.
 
-- Added Drawer, Copper Drawer, Iron Drawer, Gold Drawer, Emerald Drawer, Diamond Drawer, and Netherite Drawer blocks.
-- Added cardinal placement for every Drawer.
-- Added centered Drawer entities that display the assigned item and are created and removed with their blocks.
-- Added direct Drawer insertion for matching items, including stored amount and capacity feedback.
-- Added dedicated Drawer display profiles for flat items and blocks, including flat rendering overrides for plant-like and utility blocks.
-- Added automatic flat-item display detection for identifiers containing `seed`.
-- Added a six-position Drawer amount display with compact decimal, `k`, `M`, and future-ready `B` symbols.
-- Added front-face Drawer extraction: hit normally for one item or while sneaking for one full stack.
-- Added double-interact insertion to store every matching, lore-free stack from the player's inventory.
-- Added lightweight hopper automation for Drawers, with event-driven connection discovery, persistent entity-side connection caches, and conditional eight-tick processing.
-- Added persistent Drawer item records that preserve exact stored types and amounts when a Drawer is broken and placed again.
-- Added direct crafting recipes for all seven Drawer tiers.
+> [!IMPORTANT]
+> Better Containers now requires Minecraft Bedrock 26.70 or later.
 
-## CHANGED
+## BLOCKS
 
-- The base Drawer recipe now uses sticks, while every higher tier upgrades the previous Drawer without conflicting with Chest recipes.
-- Replaced the Drawer's compact 3x5 amount characters with exact 5x7 Mojangles glyphs for digits and abbreviated units.
-- Drawer action-bar messages now use localized item names with English and Mexican Spanish translations.
+- Added **Drawers** in base, Copper, Iron, Gold, Emerald, Diamond, and Netherite tiers.
+    - Each tier holds one item type, with capacities of 16, 32, 64, 256, 1,024, 4,096, and 16,384 stacks respectively.
+    - Interact with the front to insert matching items. Interact twice to store all matching stacks from your inventory.
+    - Hit the front to take one item or sneak and hit it to take a stack.
+    - Drawers reject items with lore and items that stack to one, except buckets.
+    - Hoppers pointing into a Drawer can insert items. A hopper underneath can extract them.
+    - Breaking and placing a Drawer preserves its stored item type and quantity.
+    - Drawers face the player when placed and break faster with an axe. Their base mining time is three seconds.
 
-- Drawers now reject items with a maximum stack size of one, except bucket items.
-- Drawers now reject item stacks with lore because their custom text cannot be preserved by type-based storage.
-- Drawers now take three seconds to destroy and are mined faster with axes.
-- Drawer interactions now only respond from the front face, matching hit extraction.
-- Drawer drops are now fully script-owned, use localized content lore with an invisible one-use record ID, and restore their public tags and scores when placed.
-- Drawer item lore now labels and resets the formatting of its localized item and amount lines.
+## RECIPES
 
-- Updated the Drawer display hierarchy and profiles with Better Containers-specific scaling and alignment.
+- Added crafting recipes for all seven **Drawer** tiers. The base recipe uses sticks, and each higher tier upgrades the previous one.
 
-## FIXED
+## UI/UX
 
-- Added the dormant base tick configuration required by Bedrock for the Drawer's conditional hopper tick component.
-- Changed Drawer insertions and extractions to use additive scoreboard updates, preventing simultaneous transactions from overwriting each other.
+- **Drawers**
+    - The front displays the stored item and quantity using compact numbers for large amounts.
+    - Item previews use flat or block models according to the stored item.
+    - The action bar shows the stored amount and capacity, with English and Mexican Spanish translations.
+    - Picked-up Drawers list their contents and quantity in the item description.
 
-- Lowered the Drawer amount display by two pixels.
+## BUG FIXES
 
-- Added an invisible default Drawer display state to prevent one-tick bind-pose flashes when assigning an item.
-- Drawer entities now use direct scripted removal plus a five-second delayed despawn fallback, avoiding delayed vanilla-drop cleanup races.
+- **Double Chests**
+    - Fixed items dropping from the surviving half when the order of the blocks differed from the order of their inventory slots.
+    - Fixed an interrupted merge clearing the original chests before all items had transferred.
+- Fixed delayed recovery overwriting newer items in Chests, Barrels, and Shulker Boxes.
+- Fixed interrupted item drops skipping the remaining stacks when a container broke.
 
-- Fixed Drawer display animation aliases so hidden, item, and block profiles resolve correctly in Bedrock.
-- Corrected Drawer inventory models so their front face is shown without changing placed-block orientation.
+## TECHNICAL CHANGES
 
-- Corrected the Drawer item display geometry and orientation so stored items render flat against the front face.
+- Updated `@minecraft/server` from 2.7.0 to 2.12.0.
+- Container lookups now search within one block. Normal chunk unloads skip inventory snapshots and recovery timers.
+- Drawers check connected hoppers every eight ticks and stop checking when the last connection is removed.
+- Drawer transfers use additive scoreboard updates so simultaneous operations preserve the stored total.
 
-- Corrected Drawer orientation so the front faces the player.
+Contributors: @Kauziin, @Milo504
 
 # Better Containers v1.0.0
 

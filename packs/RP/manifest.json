@@ -9,17 +9,17 @@
   },
   "header": {
     "name": "Better Containers RP",
-    "description": "v1.0.0 - Dorios Studios",
+    "description": "v1.0.1 - Dorios Studios",
     "min_engine_version": [
       1,
-      21,
-      120
+      26,
+      70
     ],
     "uuid": "9aa8d371-f33c-4323-889d-8611b7796e9f",
     "version": [
       1,
       0,
-      0
+      1
     ]
   },
   "modules": [
@@ -39,7 +39,7 @@
       "version": [
         1,
         0,
-        0
+        1
       ]
     }
   ],

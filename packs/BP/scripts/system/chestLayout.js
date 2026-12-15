@@ -1,8 +1,4 @@
-import { CHEST_BLOCK_IDS } from "./chestDefinitions.js";
-
-export function getSingleChestTag(type, location) {
-  return `chest_${type}_at_${location.x}_${location.y}_${location.z}`;
-}
+import { parseLocation } from "./container.js";
 
 export function getDoubleChestTag(type, locationA, locationB) {
   return `chest_${type}_double_at_${locationA.x}_${locationA.y}_${locationA.z}_and_${locationB.x}_${locationB.y}_${locationB.z}`;
@@ -12,18 +8,6 @@ export function getDoubleChestPartTag(type, location) {
   return `chest_${type}_double_part_at_${location.x}_${location.y}_${location.z}`;
 }
 
-export function parseLocationKey(value) {
-  const [x, y, z] = value.split("_").map(Number);
-  if (![x, y, z].every(Number.isFinite)) return undefined;
-  return { x, y, z };
-}
-
-export function parseSingleChestTag(type, tag) {
-  const prefix = `chest_${type}_at_`;
-  if (!tag.startsWith(prefix)) return undefined;
-  return parseLocationKey(tag.slice(prefix.length));
-}
-
 export function parseDoubleChestTag(type, tag) {
   const prefix = `chest_${type}_double_at_`;
   if (!tag.startsWith(prefix)) return undefined;
@@ -31,31 +15,11 @@ export function parseDoubleChestTag(type, tag) {
   const [first, second] = tag.slice(prefix.length).split("_and_");
   if (!first || !second) return undefined;
 
-  const locationA = parseLocationKey(first);
-  const locationB = parseLocationKey(second);
+  const locationA = parseLocation(first);
+  const locationB = parseLocation(second);
   if (!locationA || !locationB) return undefined;
 
   return { locationA, locationB };
-}
-
-export function locationsEqual(a, b) {
-  return a?.x === b?.x && a?.y === b?.y && a?.z === b?.z;
-}
-
-export function locationsClose(a, b, epsilon = 0.01) {
-  return (
-    Math.abs((a?.x ?? 0) - (b?.x ?? 0)) <= epsilon &&
-    Math.abs((a?.y ?? 0) - (b?.y ?? 0)) <= epsilon &&
-    Math.abs((a?.z ?? 0) - (b?.z ?? 0)) <= epsilon
-  );
-}
-
-export function getRotation(block) {
-  return (
-    block.permutation.getState?.("minecraft:facing_direction") ??
-    block.permutation.getState?.("minecraft:cardinal_direction") ??
-    "south"
-  );
 }
 
 export function getDoubleSideDirections(rotation) {
@@ -91,25 +55,6 @@ export function getDoubleBlockPositions(entity) {
     { x: Math.round(cx - 0.5), y: iy, z: Math.round(cz) },
     { x: Math.round(cx + 0.5), y: iy, z: Math.round(cz) }
   ];
-}
-
-export function setSelectionForBlocks(dimension, positions, value) {
-  for (const position of positions) {
-    try {
-      const block = dimension.getBlock(position);
-      if (!block || !CHEST_BLOCK_IDS.has(block.typeId)) continue;
-      if (block.permutation.getState?.("better_containers:selection") === value) continue;
-      block.setPermutation(block.permutation.withState("better_containers:selection", value));
-    } catch {}
-  }
-}
-
-export function getCenteredSingleEntityLocation(location) {
-  return {
-    x: location.x + 0.5,
-    y: location.y + 0.25,
-    z: location.z + 0.5
-  };
 }
 
 export function getCenteredDoubleEntityLocation(locationA, locationB) {

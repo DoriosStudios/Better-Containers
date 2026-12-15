@@ -1,6 +1,9 @@
 {
+  "scripts": {
+    "test": "node --test tests/containers.test.mjs"
+  },
   "dependencies": {
-    "@minecraft/server": "^2.7.0"
+    "@minecraft/server": "2.12.0"
   },
   "devDependencies": {
     "esbuild": "^0.28.0"
