@@ -20,12 +20,37 @@
           "client_sync": true,
           "type": "bool",
           "default": false
+        },
+        "better_containers:outline": {
+          "client_sync": true,
+          "type": "enum",
+          "default": "none",
+          "values": [
+            "none",
+            "single"
+          ]
+        },
+        "better_containers:mining": {
+          "type": "bool",
+          "default": false
         }
       }
     },
     "component_groups": {
       "better_containers:instant_despawn": {
         "minecraft:instant_despawn": {}
+      },
+      "better_containers:selection_empty": {
+        "minecraft:collision_box": {
+          "width": 0,
+          "height": 0
+        }
+      },
+      "better_containers:selection_full": {
+        "minecraft:collision_box": {
+          "width": 0.9375,
+          "height": 0.9375
+        }
       }
     },
     "components": {
@@ -51,8 +76,8 @@
         "always_show": false
       },
       "minecraft:collision_box": {
-        "width": 0,
-        "height": 0
+        "width": 0.9375,
+        "height": 0.9375
       },
       "minecraft:health": {
         "value": 1,
@@ -133,20 +158,7 @@
           }
         ]
       },
-      "minecraft:renders_when_invisible": {},
-      "minecraft:custom_hit_test": {
-        "hitboxes": [
-          {
-            "width": 1,
-            "height": 0.5,
-            "pivot": [
-              0,
-              0.25,
-              0
-            ]
-          }
-        ]
-      }
+      "minecraft:renders_when_invisible": {}
     },
     "events": {
       "better_containers:despawn": {
@@ -171,6 +183,36 @@
       "better_containers:close": {
         "set_property": {
           "better_containers:is_opened": false
+        }
+      },
+      "better_containers:selection_empty": {
+        "remove": {
+          "component_groups": [
+            "better_containers:selection_full"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "better_containers:selection_empty"
+          ]
+        },
+        "set_property": {
+          "better_containers:mining": true
+        }
+      },
+      "better_containers:selection_full": {
+        "remove": {
+          "component_groups": [
+            "better_containers:selection_empty"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "better_containers:selection_full"
+          ]
+        },
+        "set_property": {
+          "better_containers:mining": false
         }
       }
     }

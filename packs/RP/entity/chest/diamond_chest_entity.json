@@ -7,7 +7,8 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/chest/diamond_ore_chest"
+        "default": "textures/entity/chest/diamond_ore_chest",
+        "outline": "textures/entity/container_outline"
       },
       "animations": {
         "open": "animation.better_containers.chest.opening",
@@ -16,11 +17,14 @@
         "south": "animation.better_containers.tile_entity.south",
         "west": "animation.better_containers.tile_entity.west",
         "east": "animation.better_containers.tile_entity.east",
-        "general_controller": "controller.animation.better_containers.chest"
+        "general_controller": "controller.animation.better_containers.chest",
+        "outline": "animation.better_containers.outline"
       },
       "scripts": {
         "pre_animation": [
-          "v.is_opened = query.property('better_containers:is_opened');"
+          "v.is_opened = query.property('better_containers:is_opened');",
+          "v.outline = q.property('better_containers:outline') != 'none';",
+          "v.outline_width = v.outline ? math.clamp(q.distance_from_camera * 0.32, 0.45, 2.0) : 0;"
         ],
         "animate": [
           "general_controller",
@@ -35,14 +39,27 @@
           },
           {
             "east": "query.property('better_containers:rotation') == 'east'"
+          },
+          {
+            "outline": "v.outline"
           }
+        ],
+        "initialize": [
+          "v.outline_size = 0.9375;",
+          "v.outline_y = 7.5;",
+          "v.outline_x = 0;",
+          "v.outline_z = 0;"
         ]
       },
       "geometry": {
-        "default": "geometry.better_containers.chest_entity"
+        "default": "geometry.better_containers.chest_entity",
+        "outline": "geometry.better_containers.outline"
       },
       "render_controllers": [
-        "controller.render.default"
+        "controller.render.default",
+        {
+          "controller.render.better_containers.outline": "v.outline"
+        }
       ]
     }
   }

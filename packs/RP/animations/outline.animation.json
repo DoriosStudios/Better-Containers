@@ -1,0 +1,50 @@
+{
+  "format_version": "1.10.0",
+  "animations": {
+    "animation.better_containers.outline": {
+      "loop": true,
+      "bones": {
+        "outline": {
+          "position": ["v.outline_x", "v.outline_y", "v.outline_z"],
+          "scale": "v.outline_size"
+        },
+        "outline_x_lo_lo": {
+          "scale": [1, "v.outline_width", "v.outline_width"]
+        },
+        "outline_x_lo_hi": {
+          "scale": [1, "v.outline_width", "v.outline_width"]
+        },
+        "outline_x_hi_lo": {
+          "scale": [1, "v.outline_width", "v.outline_width"]
+        },
+        "outline_x_hi_hi": {
+          "scale": [1, "v.outline_width", "v.outline_width"]
+        },
+        "outline_y_lo_lo": {
+          "scale": ["v.outline_width", 1, "v.outline_width"]
+        },
+        "outline_y_lo_hi": {
+          "scale": ["v.outline_width", 1, "v.outline_width"]
+        },
+        "outline_y_hi_lo": {
+          "scale": ["v.outline_width", 1, "v.outline_width"]
+        },
+        "outline_y_hi_hi": {
+          "scale": ["v.outline_width", 1, "v.outline_width"]
+        },
+        "outline_z_lo_lo": {
+          "scale": ["v.outline_width", "v.outline_width", 1]
+        },
+        "outline_z_lo_hi": {
+          "scale": ["v.outline_width", "v.outline_width", 1]
+        },
+        "outline_z_hi_lo": {
+          "scale": ["v.outline_width", "v.outline_width", 1]
+        },
+        "outline_z_hi_hi": {
+          "scale": ["v.outline_width", "v.outline_width", 1]
+        }
+      }
+    }
+  }
+}

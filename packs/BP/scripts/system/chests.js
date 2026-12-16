@@ -65,7 +65,7 @@ export class Chest extends ContainerType {
     } else {
       entity.addTag(this.tag(a));
     }
-    positionChest(entity, double ? getCenteredDoubleEntityLocation(a, b) : this.center(a));
+    positionChest(entity, double ? getCenteredDoubleEntityLocation(a, b) : this.anchor(a));
     this.select(entity.dimension, double ? [a, b] : [a], double);
   }
 
@@ -103,7 +103,7 @@ export class Chest extends ContainerType {
           if (pair) positionChest(entity, getCenteredDoubleEntityLocation(pair.locationA, pair.locationB));
         } else {
           const location = this.location(entity);
-          if (location) positionChest(entity, this.center(location));
+          if (location) positionChest(entity, this.anchor(location));
         }
       } catch {}
     }, 1);
@@ -118,7 +118,7 @@ export class Chest extends ContainerType {
         });
       } catch { return; }
     } else {
-      entity = dimension.spawnEntity(this.config.entityId, this.center(a));
+      entity = dimension.spawnEntity(this.config.entityId, this.anchor(a));
     }
     if (entity) this.finalize(entity, a, rotation, b);
     return entity;

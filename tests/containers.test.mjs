@@ -28,15 +28,17 @@ function events() {
 function fixture() {
   const handlers = new Map(), entities = new Set(), blocks = new Map();
   const jobs = [], drops = [], sounds = [], queries = [], warnings = [];
+  const players = [], intervals = [];
   const system = {
+    runInterval(fn, ticks) { intervals.push({ fn, ticks }); },
     beforeEvents: events(), run: fn => jobs.push(fn), runTimeout: fn => jobs.push(fn)
   };
-  const world = { beforeEvents: events(), afterEvents: events() };
+  const world = { beforeEvents: events(), afterEvents: events(), getAllPlayers: () => players };
   runInNewContext(code, {
     console: { warn: message => warnings.push(message) },
     require(name) {
       assert.equal(name, "@minecraft/server");
-      return { system, world };
+      return { system, world, Direction: { Up: "Up" } };
     }
   });
   system.beforeEvents.startup.emit({ blockComponentRegistry: {
@@ -50,7 +52,7 @@ function fixture() {
   const dimension = {
     id: "minecraft:overworld",
     isChunkLoaded() { return true; },
-    getBlock(location) { return blocks.get(key(location)); },
+    getBlock({ x, y, z }) { return blocks.get([x,y,z].map(Math.floor).join(",")); },
     getEntities({ type, tags = [], location, maxDistance }) {
       queries.push({ type, location, maxDistance });
       return [...entities].filter(e => (!type || e.typeId === type) && tags.every(t => e.tags.has(t)) &&
@@ -77,6 +79,7 @@ function fixture() {
       const properties = new Map();
       const entity = {
         typeId, dimension, location, id: String(++serial), container, tags: new Set(),
+        get isValid() { return entities.has(this); },
         getComponent(name) { if (name === "inventory") return { container }; },
         teleport(location) { this.location = location; },
         getTags() { return [...this.tags]; },
@@ -84,7 +87,10 @@ function fixture() {
         removeTag(tag) { this.tags.delete(tag); },
         setProperty(name, value) { properties.set(name, value); },
         getProperty(name) { return properties.get(name); },
-        triggerEvent(name) { properties.set(id("is_opened"), name === id("open")); },
+        triggerEvent(name) {
+          if (name.startsWith(id("selection_"))) properties.set(id("mining"), name === id("selection_empty"));
+          else properties.set(id("is_opened"), name === id("open"));
+        },
         remove() {
           world.beforeEvents.entityRemove.emit({ removedEntity: this });
           entities.delete(this);
@@ -99,9 +105,10 @@ function fixture() {
   };
   function place(kind, material, x, z, direction = "north") {
     const typeId = id(material + "_" + kind);
-    const states = { "minecraft:cardinal_direction": direction };
+    const states = { "minecraft:cardinal_direction": direction, [id("hide_selection")]: false };
     const block = {
       typeId, location: { x, y: 64, z }, dimension,
+      get isValid() { return blocks.get(key(this.location)) === this; },
       permutation: {
         type: { id: typeId }, getState: name => states[name],
         withState(name, value) { states[name] = value; return this; }
@@ -123,7 +130,8 @@ function fixture() {
     assert.equal(entities.size, 1);
     return [...entities][0];
   }
-  return { handlers, world, only, tick, place, destroy, jobs, drops, sounds, dimension, entities, queries, warnings };
+  return { handlers, world, only, tick, place, destroy, jobs, drops, sounds, dimension, entities, queries, warnings,
+    players, intervals, select: () => intervals[0].fn() };
 }
 
 test("both packs and the installed Script API agree on versions", () => {
@@ -138,8 +146,10 @@ test("both packs and the installed Script API agree on versions", () => {
     read("node_modules/@minecraft/server/package.json").version);
 });
 
-test("register all four families, with no idle jobs and only conditional Drawer ticks", () => {
-  const { handlers, jobs } = fixture();
+test("register all four families with one shared selection interval and only conditional Drawer ticks", () => {
+  const { handlers, jobs, intervals, select } = fixture();
+  assert.deepEqual(intervals.map(job => job.ticks), [2]);
+  select();
   assert.equal(handlers.size, 4);
   for (const kind of ["chest", "barrel", "shulker", "drawer"]) {
     const handler = handlers.get(id(kind));
@@ -403,4 +413,177 @@ test("entity lookups stay local and a sparse container avoids reading unused slo
   assert.deepEqual(drops, []);
   assert(queries.length > 0);
   assert(queries.every(query => query.type && query.location && query.maxDistance <= 1));
+});
+
+// Use the same split between block hits and entity hits as the engine.
+// Once a block is hidden only its inventory entity is visible to the ray.
+function viewer(id, block, entity) {
+  return {
+    id, entity, block, events: [], isSneaking: false, top: false, axis: "z",
+    getHeadLocation() {
+      const { x, y, z } = this.block.location;
+      const head = { x: x + 0.5, y: y + 0.5, z: z + 0.5 };
+      head[this.top ? "y" : this.axis] += this.top ? 3 : -3;
+      return head;
+    },
+    getViewDirection() {
+      return this.top ? { x: 0, y: -1, z: 0 } : { x: +(this.axis === "x"), y: 0, z: +(this.axis === "z") };
+    },
+    getBlockFromViewDirection() {
+      if (!this.block || this.block.permutation.getState("better_containers:hide_selection")) return;
+      const faceLocation = { x: 0.5, y: 0.5, z: 0.5 };
+      const inset = this.block.typeId.endsWith("_chest") ? 1 / 32 : 0;
+      faceLocation[this.top ? "y" : this.axis] = this.top ? 1 - 2 * inset : inset;
+      return { block: this.block, faceLocation, face: this.top ? "Up" : "North" };
+    },
+    getEntitiesFromViewDirection() {
+      return this.block && this.entity.isValid && !this.entity.getProperty("better_containers:mining")
+        ? [{ entity: this.entity, distance: 2.5 + (this.block.typeId.endsWith("_chest") ? 1 / 32 : 0) }] : [];
+    },
+    setPropertyOverrideForEntity(entity, property, side) {
+      assert.equal(entity, this.entity);
+      assert.equal(property, "better_containers:outline");
+      this.events.push(side);
+    },
+    removePropertyOverrideForEntity(entity, property) {
+      assert.equal(property, "better_containers:outline");
+      this.events.push("off");
+    }
+  };
+}
+
+test("selection reuses each player's outline, yields to mining and restores on leave and load", () => {
+  for (const kind of ["chest", "barrel", "shulker"]) {
+    const { place, only, players, select, world, queries } = fixture();
+    const block = place(kind, "iron", 4, 3);
+    const entity = only();
+    const first = viewer("first", block, entity);
+    const second = viewer("second", block, entity);
+    const hidden = () => block.permutation.getState(id("hide_selection"));
+    const mining = () => entity.getProperty(id("mining"));
+    const count = queries.length;
+    players.push(first);
+    for (let i = 0; i < 20; i++) select();
+    assert.equal(queries.length, count);
+    assert.deepEqual(first.events, ["single"]);
+    assert(hidden());
+    assert(!mining());
+    first.isSneaking = true;
+    for (let i = 0; i < 10; i++) select();
+    assert.equal(queries.length, count);
+    assert(!hidden());
+    assert(mining());
+    assert.deepEqual(first.events, ["single", "off"]);
+    players.push(second);
+    select();
+    assert(hidden());
+    assert(!mining());
+    assert.deepEqual(second.events, ["single"]);
+    players.pop();
+    world.afterEvents.playerLeave.emit({ playerId: "second" });
+    select();
+    assert(!hidden());
+    assert(mining());
+    first.block = undefined;
+    select();
+    assert(!mining());
+    entity.triggerEvent(id("selection_empty"));
+    block.setPermutation(block.permutation.withState(id("hide_selection"), true));
+    world.afterEvents.entityLoad.emit({ entity });
+    assert(!hidden());
+    assert(!mining());
+  }
+});
+
+test("double chest outlines follow physical halves, with fixed hitboxes and an accessible lid", () => {
+  for (const [rotation, dx, dz, sideA, sideB] of [
+    ["north", 1, 0, "west", "east"], ["south", -1, 0, "east", "west"],
+    ["west", 0, 1, "north", "south"], ["east", 0, -1, "south", "north"]
+  ]) {
+    const { place, only, players, select } = fixture();
+    const a = place("chest", "netherite", -1, -1, rotation);
+    const b = place("chest", "netherite", -1 + dx, -1 + dz, rotation);
+    const entity = only();
+    const p = viewer("p", a, entity), q = viewer("q", b, entity);
+    p.axis = q.axis = dz ? "x" : "z";
+    players.push(p, q);
+    select();
+    select();
+    assert.deepEqual(p.events, [sideA]);
+    assert.deepEqual(q.events, [sideB]);
+    assert.equal(entity.getProperty(id("mining")), undefined);
+    p.top = true;
+    select();
+    select();
+    assert.equal(a.permutation.getState(id("hide_selection")), false);
+    assert.equal(b.permutation.getState(id("hide_selection")), true);
+    assert.deepEqual(p.events, [sideA, "off"]);
+    p.top = false;
+    p.block = b;
+    q.block = a;
+    select();
+    assert.equal(p.events.at(-1), sideB);
+    assert.equal(q.events.at(-1), sideA);
+    p.block = q.block = undefined;
+    select();
+    for (const block of [a, b]) assert.equal(block.permutation.getState(id("hide_selection")), false);
+    assert.equal(only(), entity);
+  }
+});
+
+test("double chest client offsets point toward the targeted half in every tier", () => {
+  const read = file => JSON.parse(readFileSync("packs/RP/" + file, "utf8"));
+  const animation = read("animations/outline.animation.json").animations["animation.better_containers.outline"];
+  const [x, , z] = animation.bones.outline.position;
+  const offsets = { west: [-8, 0], east: [8, 0], north: [0, -8], south: [0, 8] };
+  for (const material of Object.keys(sizes)) {
+    const client = read("entity/chest/" + material + "_double_chest_entity.json")["minecraft:client_entity"];
+    // These two Molang assignments use only comparisons and ternaries shared with JS.
+    const expressions = client.description.scripts.pre_animation.filter(line => /^v\.outline_[xz] =/.test(line));
+    for (const [side, expected] of Object.entries(offsets)) {
+      const q = { property: name => name === id("outline") ? side : undefined };
+      const actual = runInNewContext(expressions.join("\n") + `\n[${x}, ${z}]`, { q, v: {} });
+      assert.deepEqual([...actual], expected, material + " " + side);
+    }
+  }
+});
+
+test("selection assets cover all tiers without adding entities or changing inventory capacity", () => {
+  const read = file => JSON.parse(readFileSync("packs/" + file, "utf8"));
+  const outline = read("RP/models/entity/outline.geo.json")["minecraft:geometry"][0];
+  const animation = read("RP/animations/outline.animation.json").animations["animation.better_containers.outline"];
+  assert.equal(outline.bones.length, 13);
+  for (const bone of outline.bones) assert(animation.bones[bone.name]);
+  for (const [material, size] of Object.entries(sizes)) {
+    for (const kind of ["barrel", "shulker", "chest", "double_chest"]) {
+      const family = kind === "double_chest" ? "chest" : kind;
+      const name = material + "_" + kind + "_entity.json";
+      const block = read("BP/blocks/" + family + "s/" + material + "_" + family + ".json")["minecraft:block"];
+      const bp = read("BP/entities/" + family + "s/" + name)["minecraft:entity"];
+      const rp = read("RP/entity/" + family + "/" + name)["minecraft:client_entity"].description;
+      const double = kind === "double_chest";
+      assert.equal(block.description.states[id("hide_selection")][0], false);
+      assert.equal(block.permutations.find(p => p.condition.includes(id("hide_selection"))).components["minecraft:selection_box"], false);
+      assert.equal(bp.description.properties[id("outline")].client_sync, true);
+      assert.equal(bp.components["minecraft:inventory"].inventory_size, size * (double ? 2 : 1));
+      assert.equal(rp.geometry.outline, outline.description.identifier);
+      assert.equal(rp.render_controllers[1]["controller.render.better_containers.outline"], "v.outline");
+      if (double) {
+        assert(!bp.events[id("selection_empty")]);
+        for (const axis of ["north_south", "west_east"]) {
+          const boxes = bp.component_groups[id(axis)]["minecraft:custom_hit_test"].hitboxes;
+          assert.equal(boxes.length, 2);
+          for (const box of boxes) {
+            assert.equal(box.width, 15 / 16);
+            assert.equal(0.25 + box.pivot[1] - box.height / 2, 0);
+            assert.equal(0.25 + box.pivot[1] + box.height / 2, 0.75);
+          }
+        }
+      } else {
+        assert(!bp.components["minecraft:custom_hit_test"]);
+        assert.equal(bp.components["minecraft:collision_box"].height, block.components["minecraft:selection_box"].size[1] / 16);
+        assert.equal(bp.component_groups[id("selection_empty")]["minecraft:collision_box"].height, 0);
+      }
+    }
+  }
 });

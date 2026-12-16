@@ -20,6 +20,18 @@
           "client_sync": true,
           "type": "bool",
           "default": false
+        },
+        "better_containers:outline": {
+          "client_sync": true,
+          "type": "enum",
+          "default": "none",
+          "values": [
+            "none",
+            "west",
+            "east",
+            "north",
+            "south"
+          ]
         }
       }
     },
@@ -34,20 +46,20 @@
         "minecraft:custom_hit_test": {
           "hitboxes": [
             {
-              "width": 1,
-              "height": 0.5,
+              "width": 0.9375,
+              "height": 0.75,
               "pivot": [
                 -0.5,
-                0.25,
+                0.125,
                 0
               ]
             },
             {
-              "width": 1,
-              "height": 0.5,
+              "width": 0.9375,
+              "height": 0.75,
               "pivot": [
                 0.5,
-                0.25,
+                0.125,
                 0
               ]
             }
@@ -61,20 +73,20 @@
         "minecraft:custom_hit_test": {
           "hitboxes": [
             {
-              "width": 1,
-              "height": 0.5,
+              "width": 0.9375,
+              "height": 0.75,
               "pivot": [
                 0,
-                0.25,
+                0.125,
                 -0.5
               ]
             },
             {
-              "width": 1,
-              "height": 0.5,
+              "width": 0.9375,
+              "height": 0.75,
               "pivot": [
                 0,
-                0.25,
+                0.125,
                 0.5
               ]
             }

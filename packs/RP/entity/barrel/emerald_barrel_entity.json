@@ -8,7 +8,8 @@
       },
       "textures": {
         "default": "textures/entity/barrel/emerald_ore_barrel",
-        "open": "textures/entity/barrel/emerald_ore_barrel_open"
+        "open": "textures/entity/barrel/emerald_ore_barrel_open",
+        "outline": "textures/entity/container_outline"
       },
       "animations": {
         "open": "animation.better_containers.barrel.opening",
@@ -19,11 +20,14 @@
         "south": "animation.better_containers.barrel.orientation.south",
         "west": "animation.better_containers.barrel.orientation.west",
         "east": "animation.better_containers.barrel.orientation.east",
-        "general_controller": "controller.animation.better_containers.barrel"
+        "general_controller": "controller.animation.better_containers.barrel",
+        "outline": "animation.better_containers.outline"
       },
       "scripts": {
         "pre_animation": [
-          "v.is_opened = query.property('better_containers:is_opened');"
+          "v.is_opened = query.property('better_containers:is_opened');",
+          "v.outline = q.property('better_containers:outline') != 'none';",
+          "v.outline_width = v.outline ? math.clamp(q.distance_from_camera * 0.32, 0.45, 2.0) : 0;"
         ],
         "animate": [
           "general_controller",
@@ -44,14 +48,27 @@
           },
           {
             "east": "query.property('better_containers:rotation') == 'east'"
+          },
+          {
+            "outline": "v.outline"
           }
+        ],
+        "initialize": [
+          "v.outline_size = 1;",
+          "v.outline_y = 8;",
+          "v.outline_x = 0;",
+          "v.outline_z = 0;"
         ]
       },
       "geometry": {
-        "default": "geometry.better_containers.barrel_entity"
+        "default": "geometry.better_containers.barrel_entity",
+        "outline": "geometry.better_containers.outline"
       },
       "render_controllers": [
-        "controller.render.better_containers.barrel"
+        "controller.render.better_containers.barrel",
+        {
+          "controller.render.better_containers.outline": "v.outline"
+        }
       ]
     }
   }

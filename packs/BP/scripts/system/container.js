@@ -38,6 +38,11 @@ export class ContainerType {
     return { x: x + 0.5, y: y + this.config.offset, z: z + 0.5 };
   }
 
+  // Standard interaction boxes extend upwards from the entity's feet.
+  anchor({ x, y, z }) {
+    return { x: x + 0.5, y, z: z + 0.5 };
+  }
+
   tag({ x, y, z }) {
     return this.tagPrefix + `${x}_${y}_${z}`;
   }
@@ -66,7 +71,7 @@ export class ContainerType {
     this.setTitle(entity);
     this.clearTags(entity);
     entity.addTag(this.tag(location));
-    moveEntity(entity, this.center(location));
+    moveEntity(entity, this.anchor(location));
   }
 
   find(dimension, location) {
@@ -86,13 +91,13 @@ export class ContainerType {
         this.bind(entity, location, getRotation(block));
       } else {
         const saved = this.location(entity);
-        if (saved) moveEntity(entity, this.center(saved));
+        if (saved) moveEntity(entity, this.anchor(saved));
       }
     } catch {}
   }
 
   spawn(dimension, location, rotation) {
-    const entity = dimension.spawnEntity(this.config.entityId, this.center(location));
+    const entity = dimension.spawnEntity(this.config.entityId, this.anchor(location));
     if (entity) this.bind(entity, location, rotation);
     return entity;
   }

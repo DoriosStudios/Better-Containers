@@ -5,6 +5,7 @@ import { Chest } from "./chests.js";
 import { Shulker } from "./shulkers/index.js";
 import { handleShulkerInventoryChange } from "./shulkers/nesting.js";
 import { recovery } from "./recovery.js";
+import { initializeSelection, resetSelection } from "./selection.js";
 import { initializeDrawers, registerDrawerComponent } from "./drawers/index.js";
 
 const byBlock = new Map();
@@ -61,7 +62,10 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
 });
 
 function normalize({ entity }) {
-  byEntity.get(entity.typeId)?.normalize(entity);
+  const handler = byEntity.get(entity.typeId);
+  if (!handler || !entity.isValid) return;
+  handler.normalize(entity);
+  resetSelection(handler, entity);
 }
 
 function capture(entity) {
@@ -79,4 +83,5 @@ world.afterEvents.blockExplode.subscribe(({ block, dimension, explodedBlockPermu
   handleBreak(block, dimension, explodedBlockPermutation);
 });
 world.afterEvents.playerInventoryItemChange.subscribe(handleShulkerInventoryChange);
+initializeSelection(byBlock, byEntity);
 initializeDrawers();

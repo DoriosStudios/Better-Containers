@@ -18,25 +18,18 @@
         "better_containers:selection": [
           false,
           true
+        ],
+        "better_containers:hide_selection": [
+          false,
+          true
         ]
       }
     },
     "permutations": [
       {
-        "condition": "q.block_state('better_containers:selection') == true",
+        "condition": "q.block_state('better_containers:hide_selection')",
         "components": {
-          "minecraft:selection_box": {
-            "origin": [
-              -7.5,
-              0,
-              -7.5
-            ],
-            "size": [
-              15,
-              15,
-              15
-            ]
-          }
+          "minecraft:selection_box": false
         }
       }
     ],

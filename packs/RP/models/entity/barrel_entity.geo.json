@@ -19,14 +19,14 @@
           "name": "bone",
           "pivot": [
             0,
-            4,
+            8,
             0
           ],
           "cubes": [
             {
               "origin": [
                 -8,
-                -4,
+                0,
                 -8
               ],
               "size": [

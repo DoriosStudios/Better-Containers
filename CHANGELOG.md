@@ -1,12 +1,13 @@
 # Better Containers v1.0.1
 
-This update adds seven Drawer tiers for bulk storage and fixes how Double Chests keep track of each half's contents.
+This update adds seven Drawer tiers for bulk storage, improves container selection, and fixes how Double Chests keep track of each half's contents.
 
 > [!IMPORTANT]
 > Better Containers now requires Minecraft Bedrock 26.70 or later.
 
 ## BLOCKS
 
+- Sneak to mine **Chests**, **Barrels**, and **Shulker Boxes**. Aim at the lid or upper edge to mine one half of a **Double Chest**.
 - Added **Drawers** in base, Copper, Iron, Gold, Emerald, Diamond, and Netherite tiers.
     - Each tier holds one item type, with capacities of 16, 32, 64, 256, 1,024, 4,096, and 16,384 stacks respectively.
     - Interact with the front to insert matching items. Interact twice to store all matching stacks from your inventory.
@@ -22,6 +23,8 @@ This update adds seven Drawer tiers for bulk storage and fixes how Double Chests
 
 ## UI/UX
 
+- Each player sees a selection outline around the container or individual chest half they are targeting.
+- Hitting a container displays a mining hint in English or Mexican Spanish.
 - **Drawers**
     - The front displays the stored item and quantity using compact numbers for large amounts.
     - Item previews use flat or block models according to the stored item.
