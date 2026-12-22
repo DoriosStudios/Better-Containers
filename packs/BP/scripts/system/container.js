@@ -1,5 +1,6 @@
 import { ContainerInventory, dropInventoryItems } from "./inventory.js";
 import { openSession, closeSession } from "./sessions.js";
+import { layoutPreference } from "./containerLayout.js";
 import { recovery } from "./recovery.js";
 
 export function getRotation(block) {
@@ -142,10 +143,11 @@ export class ContainerType {
 
   // Only write to a new entity. A container that has already returned can
   // have newer contents, and must never be cleared by a delayed snapshot.
-  restoreNew(entity, inventory) {
+  restoreNew(entity, inventory, expanded) {
     if (!entity) throw new Error("Could not spawn container");
     try {
       new ContainerInventory(entity).restore(inventory);
+      if (expanded !== undefined) entity.setDynamicProperty(layoutPreference, expanded);
     } catch (error) {
       this.remove(entity);
       throw error;
@@ -157,7 +159,7 @@ export class ContainerType {
     if (record.broken || dimension.getBlock(location)?.typeId !== this.config.blockId) {
       this.dropMissing(record);
     } else if (!this.find(dimension, location)) {
-      this.restoreNew(this.spawn(dimension, location, rotation), inventory);
+      this.restoreNew(this.spawn(dimension, location, rotation), inventory, record.expanded);
     }
   }
 }

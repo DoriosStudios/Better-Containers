@@ -1,6 +1,7 @@
 {
   "ui_defs": [
-    "ui/chest_screen.json",
+    "ui/better_containers_panels.json",
+    "ui/container_layout.json",
     "ui/ore_chests/single_chests/iron_chest.json",
     "ui/ore_chests/single_chests/gold_chest.json",
     "ui/ore_chests/single_chests/emerald_chest.json",
