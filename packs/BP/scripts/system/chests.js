@@ -6,7 +6,6 @@ import {
   getDoubleChestOrientationEvent
 } from "./chestLayout.js";
 import { ContainerInventory, dropInventoryItems } from "./inventory.js";
-import { layoutPreference } from "./containerLayout.js";
 import { recovery } from "./recovery.js";
 
 function positionChest(entity, position) {
@@ -151,8 +150,6 @@ export class Chest extends ContainerType {
       const target = new ContainerInventory(double);
       if (first) new ContainerInventory(first).copyTo(target, 0);
       if (second) new ContainerInventory(second).copyTo(target, target.size / 2);
-      const expanded = second?.getDynamicProperty(layoutPreference) ?? first?.getDynamicProperty(layoutPreference);
-      if (expanded !== undefined) double.setDynamicProperty(layoutPreference, expanded);
     } catch (error) {
       if (double) this.remove(double);
       this.select(dimension, [a, b], false);
@@ -195,17 +192,16 @@ export class Chest extends ContainerType {
     const first = remains(a);
     const second = remains(b);
     if (first && second) {
-      if (!this.findDouble(dimension, a)) this.restoreNew(this.spawn(dimension, a, rotation, b), inventory, record.expanded);
+      if (!this.findDouble(dimension, a)) this.restoreNew(this.spawn(dimension, a, rotation, b), inventory);
       return;
     }
 
     if (first || second) {
       const remaining = first ? a : b;
-      // A real overflow stack belongs to neither half and drops with the broken side.
-      const half = Math.floor(inventory.length / 2);
+      const half = inventory.length / 2;
       const start = first ? 0 : half;
       if (!this.find(dimension, remaining)) {
-        this.restoreNew(this.spawn(dimension, remaining, rotation), inventory.slice(start, start + half), record.expanded);
+        this.restoreNew(this.spawn(dimension, remaining, rotation), inventory.slice(start, start + half));
       }
       // Once the surviving half is safe, only the broken side can drop.
       inventory.fill(undefined, start, start + half);

@@ -2,7 +2,6 @@ import { EquipmentSlot, GameMode, system } from "@minecraft/server";
 import { ContainerType, getRotation } from "../container.js";
 import { ContainerInventory } from "../inventory.js";
 import { recovery } from "../recovery.js";
-import { resetLayout } from "../containerLayout.js";
 import { openSession } from "../sessions.js";
 import { createShulkerItem, getShulkerStructureKeyFromItem } from "./item.js";
 import { saveShulkerStructure, placeShulkerStructure, deleteShulkerStructure } from "./structures.js";
@@ -120,10 +119,7 @@ export class Shulker extends ContainerType {
 
   breakBlock(block, dimension, player) {
     const entity = this.find(dimension, block.location);
-    if (entity) {
-      rejectNestedShulkerItems(entity, player ? [player] : undefined);
-      resetLayout(entity);
-    }
+    if (entity) rejectNestedShulkerItems(entity, player ? [player] : undefined);
     const items = entity ? new ContainerInventory(entity).snapshot() : [];
     const rotation = entity?.getProperty("better_containers:rotation") ?? getRotation(block);
     const hasItems = items.some(Boolean);

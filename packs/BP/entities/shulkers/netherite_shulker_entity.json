@@ -39,20 +39,6 @@
       }
     },
     "component_groups": {
-      "better_containers:layout_open_inventory": {
-        "minecraft:inventory": {
-          "container_type": "container",
-          "inventory_size": 82,
-          "can_be_siphoned_from": false
-        }
-      },
-      "better_containers:layout_closed_inventory": {
-        "minecraft:inventory": {
-          "container_type": "container",
-          "inventory_size": 82,
-          "can_be_siphoned_from": true
-        }
-      },
       "better_containers:instant_despawn": {
         "minecraft:instant_despawn": {}
       },
@@ -106,7 +92,7 @@
       },
       "minecraft:inventory": {
         "container_type": "container",
-        "inventory_size": 82,
+        "inventory_size": 81,
         "can_be_siphoned_from": true
       },
       "minecraft:pushable": {
@@ -192,15 +178,11 @@
         }
       },
       "better_containers:open": {
-        "remove": { "component_groups": ["better_containers:layout_closed_inventory"] },
-        "add": { "component_groups": ["better_containers:layout_open_inventory"] },
         "set_property": {
           "better_containers:is_opened": true
         }
       },
       "better_containers:close": {
-        "remove": { "component_groups": ["better_containers:layout_open_inventory"] },
-        "add": { "component_groups": ["better_containers:layout_closed_inventory"] },
         "set_property": {
           "better_containers:is_opened": false
         }

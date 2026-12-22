@@ -1,5 +1,4 @@
 import { system } from "@minecraft/server";
-import { layoutPreference } from "./containerLayout.js";
 import { ContainerInventory } from "./inventory.js";
 import { forgetContainerOpenState } from "./sessions.js";
 
@@ -46,7 +45,6 @@ export class ContainerRecovery {
       if (!record) return;
       // entityDie and entityRemove can report the same inventory.
       if (this.pending.size && this.pending.has(key(container, dimension, record.location))) return;
-      record.expanded = entity.getDynamicProperty(layoutPreference);
       record.inventory = new ContainerInventory(entity).snapshot();
       if (broken) {
         record.broken = broken;

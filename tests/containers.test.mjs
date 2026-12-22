@@ -25,39 +25,20 @@ function events() {
   });
 }
 
-class InvalidEntityError extends Error {}
-class ItemStack {
-  constructor(typeId, amount = 1) {
-    this.typeId = typeId;
-    this.amount = amount;
-    this.props = new Map();
-    this.isStackable = typeId.startsWith("minecraft:");
-    this.lockMode = "none";
-    this.maxAmount = 64;
-  }
-  getDynamicProperty(name) { return this.props.get(name); }
-  setDynamicProperty(name, value) { this.props.set(name, value); }
-  isStackableWith(other) { return this.typeId === other.typeId; }
-  getRawLore() { return this.lore; }
-  setLore(lines) { this.lore = lines; }
-  clone() { return new ItemStack(this.typeId, this.amount); }
-}
-
-function fixture({ legacy = false } = {}) {
+function fixture() {
   const handlers = new Map(), entities = new Set(), blocks = new Map();
   const jobs = [], drops = [], sounds = [], queries = [], warnings = [];
   const players = [], intervals = [];
   const system = {
     runInterval(fn, ticks) { intervals.push({ fn, ticks }); },
-    beforeEvents: events(), afterEvents: events(), run: fn => jobs.push(fn), runTimeout: fn => jobs.push(fn)
+    beforeEvents: events(), run: fn => jobs.push(fn), runTimeout: fn => jobs.push(fn)
   };
-  const world = { beforeEvents: events(), afterEvents: events(), getEntity: id => [...entities, ...players].find(e => e.id === id), getAllPlayers: () => players };
+  const world = { beforeEvents: events(), afterEvents: events(), getAllPlayers: () => players };
   runInNewContext(code, {
     console: { warn: message => warnings.push(message) },
     require(name) {
       assert.equal(name, "@minecraft/server");
-      return { system, world, EquipmentSlot: { Mainhand: "Mainhand" }, StructureSaveMode: { World: "World" }, ItemStack, InvalidEntityError, ScriptEventSource: { Server: "Server" },
-        GameMode: { Creative: "Creative", Spectator: "Spectator" }, ItemLockMode: { none: "none" }, Direction: { Up: "Up" } };
+      return { system, world, Direction: { Up: "Up" } };
     }
   });
   system.beforeEvents.startup.emit({ blockComponentRegistry: {
@@ -81,7 +62,7 @@ function fixture({ legacy = false } = {}) {
     playSound(sound) { sounds.push(sound); },
     spawnEntity(typeId, location) {
       const material = typeId.split(":")[1].split("_")[0];
-      const size = sizes[material] * (typeId.includes("_double_") ? 2 : 1) + (legacy ? 0 : 1);
+      const size = sizes[material] * (typeId.includes("_double_") ? 2 : 1);
       const items = Array(size);
       const container = {
         size, isValid: true, getItem: slot => items[slot],
@@ -89,10 +70,6 @@ function fixture({ legacy = false } = {}) {
         firstItem() {
           const first = items.findIndex(Boolean);
           return first < 0 ? undefined : first;
-        },
-        moveItem(from, to, target) {
-          target.setItem(to, items[from]);
-          items[from] = undefined;
         },
         setItem(slot, item) {
           assert(slot >= 0 && slot < size);
@@ -103,13 +80,11 @@ function fixture({ legacy = false } = {}) {
       const entity = {
         typeId, dimension, location, id: String(++serial), container, tags: new Set(),
         get isValid() { return entities.has(this); },
-        getComponent(name) { if (name === "inventory") return { container, canBeSiphonedFrom: !properties.get(id("is_opened")) }; },
+        getComponent(name) { if (name === "inventory") return { container }; },
         teleport(location) { this.location = location; },
         getTags() { return [...this.tags]; },
         addTag(tag) { this.tags.add(tag); },
         removeTag(tag) { this.tags.delete(tag); },
-        getDynamicProperty(name) { return properties.get(name); },
-        setDynamicProperty(name, value) { properties.set(name, value); },
         setProperty(name, value) { properties.set(name, value); },
         getProperty(name) { return properties.get(name); },
         triggerEvent(name) {
@@ -155,7 +130,7 @@ function fixture({ legacy = false } = {}) {
     assert.equal(entities.size, 1);
     return [...entities][0];
   }
-  return { handlers, system, world, only, tick, place, destroy, jobs, drops, sounds, dimension, entities, queries, warnings,
+  return { handlers, world, only, tick, place, destroy, jobs, drops, sounds, dimension, entities, queries, warnings,
     players, intervals, select: () => intervals[0].fn() };
 }
 
@@ -197,7 +172,7 @@ test("each half retains its own slots on placement, reload, open and split in bo
         const second = place("chest", material, -1 + dx, -1 + dz, direction);
         const entity = only();
         assert.equal(entity.typeId, id(material + "_double_chest_entity"));
-        assert.equal(entity.container.size, slots * 2 + 1);
+        assert.equal(entity.container.size, slots * 2);
         assert.equal(entity.nameTag, "§" + material[0] + "§d§c");
         entity.container.setItem(slots - 1, newItem);
         world.afterEvents.entityLoad.emit({ entity });
@@ -205,7 +180,7 @@ test("each half retains its own slots on placement, reload, open and split in bo
         world.afterEvents.entityContainerClosed.emit({ entity, playerId: "a" });
         destroy(breakFirst ? first : second);
         tick();
-        assert.equal(only().container.size, slots + 1);
+        assert.equal(only().container.size, slots);
         assert.equal(only().container.getItem(slots - 1), breakFirst ? newItem : oldItem);
         assert.deepEqual(drops, [breakFirst ? oldItem : newItem]);
       }
@@ -283,7 +258,7 @@ test("a failed join leaves both singles usable and the original items intact", (
     dimension.spawnEntity = (type, location) => {
       const entity = spawn(type, location);
       if (!type.includes("_double_")) return entity;
-      if (failure === "size") entity.container.size -= 2; // 72 is a valid legacy inventory
+      if (failure === "size") entity.container.size--;
       if (failure === "missing") entity.getComponent = () => undefined;
       if (failure === "write") {
         const write = entity.container.setItem;
@@ -370,7 +345,7 @@ test("a replacement at the same position can finish a pending drop and start emp
   dimension.spawnItem = spawn;
   place("barrel", "gold", 4, 7);
   assert.deepEqual(drops, [item]);
-  assert.equal(only().container.emptySlotsCount, sizes.gold + 1);
+  assert.equal(only().container.emptySlotsCount, 45);
   assert.equal(jobs.length, 0);
 });
 
@@ -590,13 +565,7 @@ test("selection assets cover all tiers without adding entities or changing inven
       assert.equal(block.description.states[id("hide_selection")][0], false);
       assert.equal(block.permutations.find(p => p.condition.includes(id("hide_selection"))).components["minecraft:selection_box"], false);
       assert.equal(bp.description.properties[id("outline")].client_sync, true);
-      const capacity = size * (double ? 2 : 1);
-      assert.equal(bp.components["minecraft:inventory"].inventory_size, capacity + 1);
-      for (const state of ["open", "closed"]) {
-        const inventory = bp.component_groups[id("layout_" + state + "_inventory")]["minecraft:inventory"];
-        assert.equal(inventory.inventory_size, capacity + 1);
-        assert.equal(inventory.can_be_siphoned_from, state === "closed");
-      }
+      assert.equal(bp.components["minecraft:inventory"].inventory_size, size * (double ? 2 : 1));
       assert.equal(rp.geometry.outline, outline.description.identifier);
       assert.equal(rp.render_controllers[1]["controller.render.better_containers.outline"], "v.outline");
       if (double) {
@@ -615,233 +584,6 @@ test("selection assets cover all tiers without adding entities or changing inven
         assert.equal(bp.components["minecraft:collision_box"].height, block.components["minecraft:selection_box"].size[1] / 16);
         assert.equal(bp.component_groups[id("selection_empty")]["minecraft:collision_box"].height, 0);
       }
-    }
-  }
-});
-
-function toggle(f, entity) {
-  const slot = entity.container.size - 1;
-  const itemStack = entity.container.getItem(slot);
-  entity.container.setItem(slot, undefined);
-  const drop = {
-    typeId: "minecraft:item", dimension: entity.dimension, location: entity.location, isValid: true,
-    getComponent: () => ({ itemStack }),
-    remove() { this.isValid = false; }
-  };
-  f.world.afterEvents.entitySpawn.emit({ entity: drop });
-  assert.equal(drop.isValid, false);
-  f.tick();
-}
-
-test("only the last viewer clears the layout, which survives joins, splits and recovery", () => {
-  const f = fixture();
-  const events = f.world.afterEvents;
-  f.place("chest", "iron", 0, 0);
-  let entity = f.only();
-  const items = Array.from({ length: 36 }, (_, i) => ({ nameTag: String(i) }));
-  items.forEach((item, i) => entity.container.setItem(i, item));
-  for (const playerId of ["a", "b"]) events.entityContainerOpened.emit({ entity, playerId });
-  f.tick();
-  const marker = () => entity.container.getItem(entity.container.size - 1)?.typeId;
-  assert.equal(marker(), id("container_layout_compact"));
-  toggle(f, entity);
-  events.entityContainerClosed.emit({ entity, playerId: "b" });
-  assert.equal(marker(), id("container_layout_expanded"));
-  events.entityContainerClosed.emit({ entity, playerId: "a" });
-  assert.equal(marker(), undefined);
-  const second = f.place("chest", "iron", 1, 0);
-  entity = f.only();
-  items.forEach((item, i) => {
-    assert.equal(entity.container.getItem(i + 36), item);
-    entity.container.setItem(i, item);
-  });
-  events.entityContainerOpened.emit({ entity, playerId: "a" });
-  f.tick();
-  assert.equal(marker(), id("container_layout_expanded"));
-  f.destroy(second);
-  assert.deepEqual(f.drops, items);
-  entity = f.only();
-  entity.remove();
-  f.tick();
-  entity = f.only();
-  events.entityContainerOpened.emit({ entity, playerId: "b" });
-  f.tick();
-  assert.equal(marker(), id("container_layout_expanded"));
-  toggle(f, entity);
-  assert.equal(marker(), id("container_layout_compact"));
-  items.forEach((item, i) => assert.equal(entity.container.getItem(i), item));
-});
-
-test("legacy final slots and real hopper overflow survive opening and breaking", () => {
-  for (const legacy of [true, false]) {
-    const f = fixture({ legacy });
-    const block = f.place("barrel", "iron", 1, 0);
-    const entity = f.only();
-    const items = Array.from({ length: legacy ? 36 : 37 }, (_, i) => ({ nameTag: String(i) }));
-    items.forEach((item, i) => entity.container.setItem(i, item));
-    f.world.afterEvents.entityContainerOpened.emit({ entity, playerId: "a" });
-    f.tick();
-    items.forEach((item, i) => assert.equal(entity.container.getItem(i), item));
-    f.destroy(block);
-    assert.deepEqual(f.drops, items);
-  }
-});
-
-test("a delayed inventory swap cannot insert a button into a closed or unloaded session", () => {
-  const f = fixture();
-  f.place("barrel", "iron", 1, 0);
-  const entity = f.only();
-  const events = f.world.afterEvents;
-  const get = entity.getComponent;
-  entity.getComponent = () => ({ container: entity.container, canBeSiphonedFrom: true });
-  events.entityContainerOpened.emit({ entity, playerId: "a" });
-  f.tick();
-  assert.equal(entity.container.getItem(36), undefined);
-  events.entityContainerClosed.emit({ entity, playerId: "a" });
-  entity.getComponent = get;
-  f.tick();
-  assert.equal(entity.container.getItem(36), undefined);
-  const item = { nameTag: "hopper" };
-  entity.container.setItem(36, item);
-  events.entityContainerOpened.emit({ entity, playerId: "b" });
-  f.tick();
-  assert.equal(entity.container.getItem(0), item);
-  assert.equal(entity.container.getItem(36).typeId, id("container_layout_compact"));
-  f.dimension.isChunkLoaded = () => false;
-  f.world.beforeEvents.entityRemove.emit({ removedEntity: entity });
-  events.entityLoad.emit({ entity });
-  assert.equal(entity.container.getItem(36), undefined);
-  assert.equal(entity.getProperty(id("is_opened")), false);
-});
-
-test("a full shulker round trip keeps storage and preference but excludes the temporary button", () => {
-  const f = fixture();
-  const block = f.place("shulker", "iron", 1, 0);
-  const entity = f.only();
-  const items = Array.from({ length: 36 }, (_, i) => new ItemStack("minecraft:diamond", i + 1));
-  items.forEach((item, slot) => entity.container.setItem(slot, item));
-  f.world.afterEvents.entityContainerOpened.emit({ entity, playerId: "a" });
-  f.tick();
-  toggle(f, entity);
-  let saved;
-  f.world.structureManager = {
-    get() {},
-    createFromWorld(key) {
-      saved = {
-        key, stacks: Array.from({ length: 37 }, (_, slot) => entity.container.getItem(slot)),
-        opened: entity.getProperty(id("is_opened")), expanded: entity.getDynamicProperty(id("layout_expanded"))
-      };
-    },
-    place(key, dimension, location) {
-      assert.equal(key, saved.key);
-      const restored = dimension.spawnEntity(entity.typeId, location);
-      restored.setDynamicProperty(id("layout_expanded"), saved.expanded);
-      saved.stacks.forEach((item, slot) => restored.container.setItem(slot, item));
-    },
-    delete() { return true; }
-  };
-  f.destroy(block);
-  assert.deepEqual(saved.stacks, [...items, undefined]);
-  assert.equal(saved.opened, false);
-  assert.deepEqual(f.drops.map(item => item.typeId), [id("iron_shulker")]);
-  const player = { getComponent: () => ({ getEquipment: () => f.drops[0] }) };
-  f.handlers.get(id("shulker")).beforeOnPlayerPlace({ block, player, permutationToPlace: block.permutation });
-  f.place("shulker", "iron", 1, 0);
-  const placed = f.only();
-  items.forEach((item, slot) => assert.equal(placed.container.getItem(slot), item));
-  f.world.afterEvents.entityContainerOpened.emit({ entity: placed, playerId: "b" });
-  f.tick();
-  assert.equal(placed.container.getItem(36).typeId, id("container_layout_expanded"));
-});
-
-test("unrelated UI drops stay untouched and only InvalidEntityError is ignored", () => {
-  const f = fixture();
-  const emit = getComponent => f.world.afterEvents.entitySpawn.emit({
-    entity: { isValid: true, typeId: "minecraft:item", getComponent }
-  });
-  emit(() => ({ itemStack: new ItemStack("utilitycraft:button") }));
-  emit(() => { throw new InvalidEntityError(); });
-  assert.throws(() => emit(() => { throw new Error("unexpected"); }), /unexpected/);
-});
-
-test("Distribution Pad respects remaining drawer space, reports batches and rolls back failed writes", () => {
-  const { world, players, system, dimension } = fixture();
-  const type = "minecraft:stone";
-  let amount = 1020;
-  const drawer = { typeId: id("drawer_entity"), getTags: () => ["bc:item_0:" + type], setProperty() {} };
-  world.scoreboard = { getObjective: () => ({
-    getScore: () => amount, addScore: (_, change) => amount += change
-  }) };
-  const origin = { x: 0, y: 64, z: 0 };
-  dimension.getBlock = location => location.x === 0 ? { typeId: "utilitycraft:distribution_pad" }
-    : { typeId: id("drawer"), dimension, location };
-  dimension.getEntitiesAtBlockLocation = () => [drawer];
-  let stack = new ItemStack(type, 10);
-  const container = {
-    size: 36, isValid: true, getItem: () => stack,
-    setItem(slot, item) { assert.equal(slot, 9); stack = item; }
-  };
-  players.push({ typeId: "minecraft:player", id: "a", dimension, location: origin,
-    getGameMode: () => "Survival", getComponent: () => ({ container }) });
-  const results = [];
-  system.sendScriptEvent = (event, data) => results.push([event, JSON.parse(data)]);
-  const deposit = () => system.afterEvents.scriptEventReceive.emit({
-    sourceType: "Server", id: id("distribution_pad_deposit"),
-    message: JSON.stringify({ player: "a", origin, slots: [0, 9, 9], notice: 1, batch: 0,
-      expected: { typeId: type, amount: 10 }, drawers: [[1, 0, 0]] })
-  });
-  deposit();
-  assert.equal(amount, 1024);
-  assert.equal(stack.amount, 6);
-  assert.deepEqual(results, [["utilitycraft:distribution_pad_result", {
-    notice: 1, playerId: "a", batch: 0, amounts: [{ type, amount: 4 }]
-  }]]);
-  amount = 900;
-  container.setItem = () => { throw new Error("inventory unavailable"); };
-  assert.throws(deposit, /inventory unavailable/);
-  assert.equal(amount, 900);
-  assert.equal(stack.amount, 6);
-});
-
-test("leaving a shared session only releases the button when the last viewer disconnects", () => {
-  const f = fixture();
-  f.place("barrel", "iron", 0, 0);
-  const entity = f.only();
-  const events = f.world.afterEvents;
-  for (const playerId of ["a", "b"]) {
-    events.entityContainerOpened.emit({ entity, openSource: { entity: { typeId: "minecraft:player", id: playerId } } });
-  }
-  f.tick();
-  events.playerLeave.emit({ playerId: "a" });
-  assert.equal(entity.container.getItem(36).typeId, id("container_layout_compact"));
-  events.playerLeave.emit({ playerId: "b" });
-  assert.equal(entity.container.getItem(36), undefined);
-  assert.equal(entity.getComponent("inventory").canBeSiphonedFrom, true);
-});
-
-test("the 20 UI grids match usable capacity, titles and the dedicated control slot", () => {
-  const read = file => JSON.parse(readFileSync("packs/RP/ui/" + file, "utf8"));
-  const defs = read("_ui_defs.json").ui_defs;
-  const selector = read("better_containers_panels.json").container_selector.controls;
-  assert.equal(selector.length, 20);
-  assert(!read("chest_screen.json").small_chest_screen);
-  for (const [material, size] of Object.entries(sizes)) {
-    for (const [family, suffix] of [["chest", "sc"], ["double_chest", "dc"], ["barrel", "sb"], ["shulker", "sh"]]) {
-      const name = material + "_" + family;
-      const file = defs.find(path => path.endsWith("/" + name + ".json"));
-      const ui = read(file.slice(3));
-      const panel = ui["small_" + name + "_panel@better_containers_layout.container_panel"];
-      const capacity = family === "double_chest" ? size * 2 : size;
-      assert.equal(panel.$layout_slot, capacity);
-      assert.equal(!!panel.$expanded_button_by_inventory, panel.$expanded_window_size[1] > 222);
-      for (const layout of ["scroll", "expanded"]) {
-        const [cols, rows] = ui[layout + "_grid@better_containers_layout.item_grid"].grid_dimensions;
-        assert.equal(cols * rows, capacity);
-      }
-      const marker = [material[0], ...suffix].map(c => "\u00a7" + c).join("");
-      const match = selector.filter(entry => Object.values(entry)[0].ignored.includes(marker));
-      assert.equal(match.length, 1);
-      assert(Object.keys(match[0])[0].endsWith("@" + name + ".small_" + name + "_panel"));
     }
   }
 });

@@ -1,7 +1,5 @@
 import { system, world } from "@minecraft/server";
 import { MATERIALS, CHEST, BARREL, SHULKER, SHULKERS, definition } from "./config.js";
-import { initializeLayout, resetLayout } from "./containerLayout.js";
-import { hasSession, leaveSessions } from "./sessions.js";
 import { Barrel } from "./container.js";
 import { Chest } from "./chests.js";
 import { Shulker } from "./shulkers/index.js";
@@ -64,9 +62,8 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
 });
 
 function normalize({ entity }) {
-  if (!entity.isValid) return;
   const handler = byEntity.get(entity.typeId);
-  if (!handler) return;
+  if (!handler || !entity.isValid) return;
   handler.normalize(entity);
   resetSelection(handler, entity);
 }
@@ -76,15 +73,10 @@ function capture(entity) {
   if (handler) recovery.capture(handler, entity);
 }
 
-world.afterEvents.entityLoad.subscribe(event => {
-  normalize(event);
-  const { entity } = event;
-  if (entity.isValid && byEntity.has(entity.typeId) && !hasSession(entity)) resetLayout(entity);
-});
+world.afterEvents.entityLoad.subscribe(normalize);
 world.afterEvents.entitySpawn.subscribe(normalize);
 world.afterEvents.entityDie.subscribe(({ deadEntity }) => capture(deadEntity), { entityTypes: [...byEntity.keys()] });
 world.beforeEvents.entityRemove.subscribe(({ removedEntity }) => capture(removedEntity));
-world.afterEvents.playerLeave.subscribe(({ playerId }) => leaveSessions(playerId, byEntity));
 world.afterEvents.entityContainerOpened.subscribe(event => byEntity.get(event.entity?.typeId)?.open(event));
 world.afterEvents.entityContainerClosed.subscribe(event => byEntity.get(event.entity?.typeId)?.close(event));
 world.afterEvents.blockExplode.subscribe(({ block, dimension, explodedBlockPermutation }) => {
@@ -92,5 +84,4 @@ world.afterEvents.blockExplode.subscribe(({ block, dimension, explodedBlockPermu
 });
 world.afterEvents.playerInventoryItemChange.subscribe(handleShulkerInventoryChange);
 initializeSelection(byBlock, byEntity);
-initializeLayout(byEntity, hasSession);
 initializeDrawers();
