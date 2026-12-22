@@ -1,3 +1,4 @@
+import { initializeDistributionPad } from "./distributionPad.js";
 import { world } from "@minecraft/server";
 import { DRAWER_BLOCK_IDS, ensureDrawerEntity, isDrawerFrontFace } from "./entities.js";
 import { HOPPER_BLOCK_ID, handleDrawerHopperTick, registerPlacedHopper } from "./hoppers.js";
@@ -17,6 +18,7 @@ export function registerDrawerComponent(registry) {
 }
 
 export function initializeDrawers() {
+  initializeDistributionPad();
   world.afterEvents.playerPlaceBlock.subscribe(({ block }) => {
     if (block.typeId === HOPPER_BLOCK_ID) registerPlacedHopper(block);
     else ensureDrawerEntity(block);

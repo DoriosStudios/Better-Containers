@@ -764,6 +764,45 @@ test("unrelated UI drops stay untouched and only InvalidEntityError is ignored",
   assert.throws(() => emit(() => { throw new Error("unexpected"); }), /unexpected/);
 });
 
+test("Distribution Pad respects remaining drawer space, reports batches and rolls back failed writes", () => {
+  const { world, players, system, dimension } = fixture();
+  const type = "minecraft:stone";
+  let amount = 1020;
+  const drawer = { typeId: id("drawer_entity"), getTags: () => ["bc:item_0:" + type], setProperty() {} };
+  world.scoreboard = { getObjective: () => ({
+    getScore: () => amount, addScore: (_, change) => amount += change
+  }) };
+  const origin = { x: 0, y: 64, z: 0 };
+  dimension.getBlock = location => location.x === 0 ? { typeId: "utilitycraft:distribution_pad" }
+    : { typeId: id("drawer"), dimension, location };
+  dimension.getEntitiesAtBlockLocation = () => [drawer];
+  let stack = new ItemStack(type, 10);
+  const container = {
+    size: 36, isValid: true, getItem: () => stack,
+    setItem(slot, item) { assert.equal(slot, 9); stack = item; }
+  };
+  players.push({ typeId: "minecraft:player", id: "a", dimension, location: origin,
+    getGameMode: () => "Survival", getComponent: () => ({ container }) });
+  const results = [];
+  system.sendScriptEvent = (event, data) => results.push([event, JSON.parse(data)]);
+  const deposit = () => system.afterEvents.scriptEventReceive.emit({
+    sourceType: "Server", id: id("distribution_pad_deposit"),
+    message: JSON.stringify({ player: "a", origin, slots: [0, 9, 9], notice: 1, batch: 0,
+      expected: { typeId: type, amount: 10 }, drawers: [[1, 0, 0]] })
+  });
+  deposit();
+  assert.equal(amount, 1024);
+  assert.equal(stack.amount, 6);
+  assert.deepEqual(results, [["utilitycraft:distribution_pad_result", {
+    notice: 1, playerId: "a", batch: 0, amounts: [{ type, amount: 4 }]
+  }]]);
+  amount = 900;
+  container.setItem = () => { throw new Error("inventory unavailable"); };
+  assert.throws(deposit, /inventory unavailable/);
+  assert.equal(amount, 900);
+  assert.equal(stack.amount, 6);
+});
+
 test("leaving a shared session only releases the button when the last viewer disconnects", () => {
   const f = fixture();
   f.place("barrel", "iron", 0, 0);
